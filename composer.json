@@ -74,12 +74,14 @@
         "ci": [
             "@lint",
             "@traceability",
+            "@golden",
             "@test:coverage",
             "@coverage:check",
             "@mutation"
         ],
         "mutation": "php -d memory_limit=2G infection --threads=max --no-progress --no-interaction --initial-tests-php-options=\"-d pcov.enabled=1\"",
         "traceability": "tools/check-traceability",
-        "smoke:clean-consumer": "tools/clean-consumer-smoke"
+        "smoke:clean-consumer": "tools/clean-consumer-smoke",
+        "golden": "tools/build-golden-fixtures check"
     }
 }

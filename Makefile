@@ -1,8 +1,8 @@
-.PHONY: precheck verify validate lint test test-coverage coverage-check mutation traceability smoke fixtures
+.PHONY: precheck verify validate lint test test-coverage coverage-check mutation traceability smoke fixtures golden
 
 precheck: validate lint fixtures test
 
-verify: validate lint traceability fixtures test-coverage coverage-check mutation
+verify: validate lint traceability golden fixtures test-coverage coverage-check mutation
 
 validate:
 	composer validate --strict
@@ -26,6 +26,10 @@ mutation:
 
 traceability:
 	tools/check-traceability
+
+# Fails when an export would change what an independent reader sees.
+golden:
+	tools/build-golden-fixtures check
 
 smoke:
 	tools/clean-consumer-smoke

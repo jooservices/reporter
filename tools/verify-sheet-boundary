@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Writes one row more than a sheet of the real engine holds and checks what happens at the boundary.
+# This is slow and deliberately not part of the batch: it is run when the engine or the policy changes,
+# and its measurement is recorded in docs/spreadsheet-limits.md.
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+php -d memory_limit=512M -r '
+require "vendor/autoload.php";
+
+use JOOservices\Reporter\Control\ExportControl;
+use JOOservices\Reporter\Exporter\Engine\Spreadsheet\OpenSpoutEngine;
+use JOOservices\Reporter\Exporter\Format\Spreadsheet\SpreadsheetExporter;
+use JOOservices\Reporter\Exporter\Format\Spreadsheet\SpreadsheetOptions;
+use JOOservices\Reporter\Formatter\FormatterRegistry;
+use JOOservices\Reporter\Report\Column;
+use JOOservices\Reporter\Report\ColumnType;
+use JOOservices\Reporter\Report\ReportPlan;
+use JOOservices\Reporter\Report\RowSource;
+use JOOservices\Reporter\Report\RowSourceFactory;
+use JOOservices\Reporter\Target\FileTarget;
+
+$engine = new OpenSpoutEngine();
+$rows = $engine->maxRowsPerSheet("xlsx") + 1;
+
+$sources = new class ($rows) implements RowSourceFactory {
+    public function __construct(private readonly int $rows) {}
+
+    public function create(): RowSource
+    {
+        return new class ($this->rows) implements RowSource {
+            public function __construct(private readonly int $rows) {}
+
+            public function open(): Generator
+            {
+                for ($index = 1; $index <= $this->rows; ++$index) {
+                    yield ["n" => $index];
+                }
+            }
+
+            public function close(): void {}
+        };
+    }
+};
+
+$plan = new ReportPlan(
+    "boundary",
+    [new Column("n", "N", ColumnType::Integer)],
+    $sources,
+    new DateTimeZone("UTC"),
+);
+
+$path = sys_get_temp_dir() . "/reporter-boundary.xlsx";
+$started = hrtime(true);
+$outcome = (new SpreadsheetExporter("xlsx", $engine, new SpreadsheetOptions(sheetName: "Boundary")))
+    ->export($plan, new FileTarget($path), new FormatterRegistry(), new ExportControl());
+$seconds = (hrtime(true) - $started) / 1e9;
+
+$reader = PhpOffice\PhpSpreadsheet\IOFactory::createReaderForFile($path);
+$reader->setReadDataOnly(true);
+$names = $reader->listWorksheetNames($path);
+
+printf(
+    "rows=%d sheets=%s bytes=%d seconds=%.1f peak_memory=%.1f MB\n",
+    $outcome->rows->written,
+    implode(", ", $names),
+    $outcome->file->bytes,
+    $seconds,
+    memory_get_peak_usage(true) / 1048576,
+);
+
+unlink($path);
+
+if (count($names) !== 2) {
+    fwrite(STDERR, "FAILED: the split policy did not open a second sheet\n");
+    exit(1);
+}
+
+if ($outcome->rows->written !== $rows) {
+    fwrite(STDERR, "FAILED: rows were lost at the boundary\n");
+    exit(1);
+}
+
+echo "BOUNDARY OK\n";
+'

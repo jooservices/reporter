@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Exports the reference report to every spreadsheet format and records, with an independent reader,
+# exactly what a spreadsheet application sees. The recorded file is the golden fixture the tests
+# compare against; regenerate it only when the expected output really changes.
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+php tests/Fixtures/golden/build.php "$@"
