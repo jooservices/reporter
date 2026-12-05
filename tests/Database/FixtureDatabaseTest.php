@@ -95,7 +95,7 @@ final class FixtureDatabaseTest extends TestCase
         );
     }
 
-public function testTheSchoolSeedForcesTheCasesAReportMustSurvive(): void
+    public function testTheSchoolSeedForcesTheCasesAReportMustSurvive(): void
     {
         FixtureDatabase::rebuild('school');
 

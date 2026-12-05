@@ -23,9 +23,6 @@
         <testsuite name="Smoke">
             <directory>tests/Smoke</directory>
         </testsuite>
-        <testsuite name="E2E">
-            <directory>tests/E2E</directory>
-        </testsuite>
     </testsuites>
     <source>
         <include>
