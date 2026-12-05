@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Brings the disposable fixtures database up and rebuilds it from the repository: schema, seed, and
+# nothing else. Running it twice must leave exactly the same database, which the tests assert.
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+case "${1:-reset}" in
+    up)
+        docker compose -f docker/compose.yaml up -d --wait fixtures-db
+        ;;
+    down)
+        docker compose -f docker/compose.yaml down fixtures-db
+        ;;
+    reset)
+        docker compose -f docker/compose.yaml up -d --wait fixtures-db
+        for fixture in hospital school; do
+            for step in schema seed; do
+                docker compose -f docker/compose.yaml exec -T fixtures-db \
+                    psql --quiet --no-psqlrc --set ON_ERROR_STOP=1 -U reporter -d reporter_fixtures \
+                    < "tests/Fixtures/${fixture}/${step}.sql"
+            done
+            echo "rebuilt ${fixture}"
+        done
+        ;;
+    oracle)
+        docker compose -f docker/compose.yaml exec -T fixtures-db \
+            psql --quiet --no-psqlrc --set ON_ERROR_STOP=1 --tuples-only --no-align --field-separator='|' \
+            -U reporter -d reporter_fixtures < "tests/Fixtures/${2:?fixture name}/oracle.sql"
+        ;;
+    *)
+        echo "usage: tools/fixtures-db [up|down|reset|oracle <fixture>]" >&2
+        exit 64
+        ;;
+esac

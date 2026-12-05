@@ -16,5 +16,8 @@ fails when a test named here no longer exists, so the map cannot rot while the s
 | BR-14 | Untrusted values cannot turn into spreadsheet formulas | `Tests\Unit\Exporter\CellPolicyTest::testPrefixesAValueASpreadsheetWouldEvaluate`, `Tests\Unit\Exporter\Csv\CsvExporterTest::testSanitizesFormulaValuesInRowsAndNeverInHeaders`, `Tests\Unit\Exporter\Csv\CsvExporterTest::testWritesTheReportsOwnHeadersExactlyAsDeclared` |
 | BR-15 | Every criterion has executable cases; new and changed source is fully covered | `make verify` runs the suites, `tools/check-coverage.php` gates 100 percent line coverage per file, and Infection gates 100 percent MSI and covered MSI |
 
-Phases 2 to 4 extend this table as their formats, sources and engines land: BR-04, BR-06, BR-07, BR-08,
-BR-09 and BR-16 have no implementation yet and are deliberately absent.
+| BR-16 (fixtures) | Two isolated, deterministic reference databases with independently reviewed totals | `Tests\Database\FixtureDatabaseTest::testARebuildLeavesTheSameSchemaAndTheSameTotals`, `Tests\Database\FixtureDatabaseTest::testTheOracleAgreesWithTheReviewedValues`, `Tests\Database\FixtureDatabaseTest::testTheHospitalSeedForcesTheCasesAReportMustSurvive`, `Tests\Database\FixtureDatabaseTest::testTheSchoolSeedForcesTheCasesAReportMustSurvive` |
+
+Phases 2 to 4 extend this table as their formats, sources and engines land: BR-04, BR-06, BR-07, BR-08
+and BR-09 have no implementation yet and are deliberately absent. BR-16 is covered here only for the
+databases and their oracle; the finished reports themselves arrive with P3 and P4.

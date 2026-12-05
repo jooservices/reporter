@@ -1,0 +1,11 @@
+{
+    "cancelled_appointments|all": "1",
+    "encounters_by_department|Nhi khoa": "2",
+    "encounters_by_department|Nội tổng hợp": "3",
+    "net_by_payer|Bảo hiểm Y tế Quốc gia": "1380000.00",
+    "net_by_payer|Người bệnh tự chi trả": "550000.00",
+    "open_encounters|all": "1",
+    "service_quantity|SV-CONS": "4",
+    "service_quantity|SV-ECHO": "2",
+    "service_quantity|SV-LAB": "3"
+}

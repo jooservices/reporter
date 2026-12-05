@@ -1,8 +1,8 @@
-.PHONY: precheck verify validate lint test test-coverage coverage-check mutation traceability smoke
+.PHONY: precheck verify validate lint test test-coverage coverage-check mutation traceability smoke fixtures
 
-precheck: validate lint test
+precheck: validate lint fixtures test
 
-verify: validate lint traceability test-coverage coverage-check mutation
+verify: validate lint traceability fixtures test-coverage coverage-check mutation
 
 validate:
 	composer validate --strict
@@ -29,3 +29,7 @@ traceability:
 
 smoke:
 	tools/clean-consumer-smoke
+
+# Rebuilds the two reference databases from the repository before the suites that measure them.
+fixtures:
+	tools/fixtures-db reset
