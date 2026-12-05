@@ -38,3 +38,19 @@ as JSON Lines.
 The cursor lives in `examples/shared/PdoCursorSource.php`, which is consumer code: the package itself
 knows nothing about databases. `tools/benchmark-streaming 200000` measures the same path on a
 generated source far larger than memory.
+
+## Phase 3: spreadsheets from the same cursor
+
+```bash
+tools/fixtures-db reset
+mkdir -p build/examples/spreadsheet
+php examples/spreadsheet/export.php build/examples/spreadsheet
+```
+
+Three workbooks from one database cursor: a streaming XLSX, a streaming ODS, and the same report
+filled into the designed template (`tests/Fixtures/templates/outpatient.xlsx`), which keeps its title,
+styles and logo. Measured on this machine: 5 rows each, 4,641 bytes as XLSX, 2,986 bytes as ODS and
+8,583 bytes as the designed workbook.
+
+The limits of both spreadsheet paths, and the command that measured them, are in
+`docs/spreadsheet-limits.md`.
