@@ -17,6 +17,7 @@ fails when a test named here no longer exists, so the map cannot rot while the s
 | BR-14 | Untrusted values cannot turn into spreadsheet formulas, and a value that is not UTF-8 is refused | `Tests\Unit\Exporter\Jsonl\JsonlExporterTest::testRefusesAValueThatIsNotValidUtf8InsteadOfWritingBrokenJson`, | `Tests\Unit\Exporter\CellPolicyTest::testPrefixesAValueASpreadsheetWouldEvaluate`, `Tests\Unit\Exporter\Csv\CsvExporterTest::testSanitizesFormulaValuesInRowsAndNeverInHeaders`, `Tests\Unit\Exporter\Csv\CsvExporterTest::testWritesTheReportsOwnHeadersExactlyAsDeclared` |
 | BR-15 | Every criterion has executable cases; new and changed source is fully covered | `make verify` runs the suites, `tools/check-coverage.php` gates 100 percent line coverage per file, and Infection gates 100 percent MSI and covered MSI |
 
+| BR-04 (demo) | The phase's streaming path is runnable by a developer and matches the oracle | `Tests\Database\StreamingExampleTest::testTheExampleExportsBothStreamingFormatsFromOneCursor` |
 | BR-16 (fixtures) | Two isolated, deterministic reference databases with independently reviewed totals | `Tests\Database\FixtureDatabaseTest::testARebuildLeavesTheSameSchemaAndTheSameTotals`, `Tests\Database\FixtureDatabaseTest::testTheOracleAgreesWithTheReviewedValues`, `Tests\Database\FixtureDatabaseTest::testTheHospitalSeedForcesTheCasesAReportMustSurvive`, `Tests\Database\FixtureDatabaseTest::testTheSchoolSeedForcesTheCasesAReportMustSurvive` |
 
 Phases 2 to 4 extend this table as their formats, sources and engines land: BR-06, BR-07, BR-08
