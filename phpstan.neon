@@ -1,0 +1,9 @@
+parameters:
+    level: max
+    phpVersion:
+        min: 80513
+        max: 80699
+    paths:
+        - src
+        - tests
+    treatPhpDocTypesAsCertain: false

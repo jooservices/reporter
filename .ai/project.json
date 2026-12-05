@@ -1,0 +1,75 @@
+{
+  "identity": {
+    "name": "Viet Vu",
+    "email": "jooservices@gmail.com",
+    "forbiddenTraces": [
+      "(?i)co-authored-by:.*(claude|anthropic|codex|openai|chatgpt|gpt|copilot|gemini|grok|opencode|deepseek|cursor)",
+      "(?i)generated (with|by)\\s+(?:claude|anthropic|codex|openai|chatgpt|gpt|copilot|gemini|grok|opencode|deepseek|cursor)\\b",
+      "🤖",
+      "(?i)\\bclaude code\\b"
+    ],
+    "sshKey": "~/.ssh/github_ed25519",
+    "githubUser": "soulevilx"
+  },
+  "setup": [
+    {
+      "name": "deps",
+      "cmd": "composer install --no-interaction --prefer-dist",
+      "cwd": "."
+    }
+  ],
+  "stages": [
+    {
+      "name": "lint",
+      "group": "static",
+      "order": 1,
+      "cmd": "make lint",
+      "changedCmd": "make lint",
+      "cwd": ".",
+      "when": [],
+      "parallel": "static",
+      "expectedSeconds": 60,
+      "requiresServices": []
+    },
+    {
+      "name": "unit",
+      "group": "test",
+      "order": 2,
+      "cmd": "vendor/bin/phpunit --testsuite Unit --no-coverage",
+      "changedCmd": "vendor/bin/phpunit --testsuite Unit --no-coverage",
+      "cwd": ".",
+      "when": ["src/**/*.php", "tests/**/*.php"],
+      "parallel": "",
+      "expectedSeconds": 60,
+      "requiresServices": []
+    }
+  ],
+  "testGlobs": ["tests/**/*.php"],
+  "testNamePatterns": ["function (test[A-Za-z0-9_]+)"],
+  "commitMessage": {
+    "regex": "^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)\\([^()\\r\\n]+\\): [A-Z].*[^.] \\(JRPT-[0-9]+\\)$",
+    "rules": {
+      "requireTicketKeyMatch": true
+    }
+  },
+  "protectedBranches": ["develop", "main"],
+  "ticketKeyRegex": "JRPT-[0-9]+",
+  "forbiddenPatterns": [
+    "@phpstan-ignore",
+    "//\\s*NOSONAR",
+    "//\\s*nolint",
+    "@codingStandardsIgnore"
+  ],
+  "mechanicalPaths": ["**/*.md", "docs/**"],
+  "touchPoints": ["src/**", "tests/**", "tools/**", "examples/**", "docs/**", ".github/**"],
+  "skills": ["engineering-principles", "php-architecture"],
+  "environment": {
+    "runtimes": {
+      "php": ">=8.5.13"
+    },
+    "services": [],
+    "envFiles": [],
+    "databaseComment": "none yet; the P2 hospital and school fixtures introduce disposable PostgreSQL containers",
+    "baselineStages": ["lint"]
+  }
+}

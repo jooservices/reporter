@@ -1,0 +1,73 @@
+{
+    "name": "jooservices/reporter",
+    "description": "Framework-neutral PHP report service: definitions and lazy rows to CSV, JSONL, XLSX, ODS and PDF through replaceable exporters, engines, templates and file stores.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "report",
+        "export",
+        "csv",
+        "jsonl",
+        "xlsx",
+        "ods",
+        "pdf",
+        "streaming"
+    ],
+    "authors": [
+        {
+            "name": "Viet Vu",
+            "email": "jooservices@gmail.com"
+        }
+    ],
+    "require": {
+        "php": ">=8.5.13 <9.0",
+        "ext-json": "*",
+        "ext-mbstring": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.0",
+        "phpstan/phpstan": "^2.0",
+        "squizlabs/php_codesniffer": "^4.0"
+    },
+    "suggest": {
+        "psr/log": "Enables LoggerObserver for PSR-3 diagnostics logging",
+        "openspout/openspout": "Enables the streaming XLSX and ODS exporters",
+        "phpoffice/phpspreadsheet": "Enables the template-based XLSX exporter",
+        "psr/http-client": "Required by the Gotenberg PDF engine adapter, supplied by the consumer",
+        "dompdf/dompdf": "Enables the PHP-only PDF engine adapter"
+    },
+    "config": {
+        "platform": {
+            "php": "8.5.13"
+        },
+        "sort-packages": true
+    },
+    "autoload": {
+        "psr-4": {
+            "JOOservices\\Reporter\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "JOOservices\\Reporter\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "lint:syntax": "find src tests -name '*.php' -print0 | xargs -0 -n1 php -l",
+        "lint:phpstan": "phpstan analyse --configuration=phpstan.neon --memory-limit=512M",
+        "lint:phpcs": "phpcs --standard=phpcs.xml src tests",
+        "lint": [
+            "@lint:syntax",
+            "@lint:phpstan",
+            "@lint:phpcs"
+        ],
+        "test": "phpunit --no-coverage",
+        "test:coverage": "XDEBUG_MODE=coverage php -d memory_limit=2G vendor/bin/phpunit --coverage-cobertura build/cobertura.xml",
+        "coverage:check": "php tools/check-coverage.php build/cobertura.xml 100",
+        "ci": [
+            "@lint",
+            "@test:coverage",
+            "@coverage:check"
+        ]
+    }
+}
