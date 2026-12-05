@@ -3,3 +3,6 @@
 /.phpunit.cache/
 /composer.lock.bak
 /.worktrees/
+
+# Staged artifacts a mutated LocalFileStore can leave behind during mutation testing
+*.part

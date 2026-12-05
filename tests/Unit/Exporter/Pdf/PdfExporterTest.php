@@ -154,6 +154,27 @@ final class PdfExporterTest extends TestCase
         }
     }
 
+    public function testAcceptsAReportThatExactlyFillsTheEngine(): void
+    {
+        $exporter = new PdfExporter(
+            new TemplateRegistry([
+                new TemplateDefinition('table', 'php', TemplateLayout::Table, $this->templatePath(), ['dompdf']),
+            ]),
+            new PdfEngineRegistry([new DompdfPdfEngine(maxRows: 2)]),
+            new PhpTemplateRenderer(),
+            new AssetResolver([]),
+        );
+
+        $outcome = $exporter->export(
+            $this->plan(['template' => 'table']),
+            new StoreTarget(new InMemoryFileStore(), 'reports/report.pdf'),
+            new FormatterRegistry(),
+            new ExportControl(),
+        );
+
+        self::assertSame(2, $outcome->rows->written, 'the last row the engine can hold is still drawn');
+    }
+
     public function testReleasesTheSourceEvenWhenTheReportIsRefused(): void
     {
         $sources = new RecordingRowSourceFactory([
