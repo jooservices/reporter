@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Renders the two finished reports, rasterizes page one at print resolution and records a reviewable
+# snapshot of each cover. Pass "check" to measure the current render against the approved snapshots.
+#
+# Needs the fixtures database and the renderer: tools/fixtures-db reset && tools/gotenberg up
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+php tests/Fixtures/golden/cover-build.php "$@"

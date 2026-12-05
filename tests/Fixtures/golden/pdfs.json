@@ -1,0 +1,94 @@
+{
+    "clinic-outpatient": {
+        "pages": 2,
+        "pageSize": "594.96 x 841.92 pts (A4)",
+        "fonts": [
+            {
+                "name": "DejaVuSans-Bold",
+                "type": "CID TrueType",
+                "embedded": "yes"
+            },
+            {
+                "name": "DejaVuSans",
+                "type": "CID TrueType",
+                "embedded": "yes"
+            }
+        ],
+        "images": [
+            {
+                "page": 1,
+                "type": "image",
+                "width": 1240,
+                "height": 1754,
+                "colour": "icc",
+                "ppi": 150
+            },
+            {
+                "page": 1,
+                "type": "image",
+                "width": 512,
+                "height": 512,
+                "colour": "icc",
+                "ppi": 502
+            },
+            {
+                "page": 1,
+                "type": "smask",
+                "width": 512,
+                "height": 512,
+                "colour": "gray",
+                "ppi": 502
+            }
+        ],
+        "text": {
+            "page-1": "Báo cáo hoạt động khám ngoại trú Monthly outpatient activity report Phòng khám Đa khoa An Khang Kỳ báo cáo: Tháng 11 năm 2026 (01/11/2026 – 30/11/2026) Lập bởi: Phòng Kế hoạch tổng hợp Lập lúc: 06/12/2026 09:00 (Asia/Ho_Chi_Minh)",
+            "page-2": "Tổng quan kỳ báo cáo 5 3 2 9 Lượt khám Bệnh nhân Khoa tham gia Dịch vụ đã thực hiện 2.380.000 1.380.000 550.000 1 Giá trị hóa đơn (VND) Thực thu từ bảo hiểm (VND) Thực thu từ người bệnh (VND) Lịch hẹn bị hủy Chi tiết lượt khám Khoa / Department Mã bệnh nhân Bác sĩ phụ trách Ngày khám Số dịch vụ Hóa đơn (VND) Nội tổng hợp BN-0001 BS. Trần Minh Quân 01/11/2026 00:00 1 250.000 Nội tổng hợp BN-0002 BS. Trần Minh Quân 05/11/2026 09:15 4 1.030.000 Nhi khoa BN-0003 BS. Lê Thu Hà 12/11/2026 10:00 2 430.000 Nhi khoa BN-0003 BS. Lê Thu Hà 18/11/2026 14:45 1 250.000 Nội tổng hợp BN-0001 BS. Trần Minh Quân 30/11/2026 23:45 1 420.000 Tổng số lượt khám trong kỳ: 5 Phương pháp tính: Số liệu lấy theo giờ địa phương Asia/Ho_Chi_Minh; lượt khám bị hủy không được tính; thực thu là tiền đã thu trừ tiền hoàn lại trên các hóa đơn phát hành trong kỳ. Số lượt khám chưa kết thúc tại thời điểm lập báo cáo: 1. Tài liệu nội bộ. Dữ liệu trong báo cáo này là dữ liệu mẫu của một cơ sở y tế không tồn tại."
+        }
+    },
+    "school-term": {
+        "pages": 2,
+        "pageSize": "594.96 x 841.92 pts (A4)",
+        "fonts": [
+            {
+                "name": "DejaVuSans-Bold",
+                "type": "CID TrueType",
+                "embedded": "yes"
+            },
+            {
+                "name": "DejaVuSans",
+                "type": "CID TrueType",
+                "embedded": "yes"
+            }
+        ],
+        "images": [
+            {
+                "page": 1,
+                "type": "image",
+                "width": 1240,
+                "height": 1754,
+                "colour": "icc",
+                "ppi": 150
+            },
+            {
+                "page": 1,
+                "type": "image",
+                "width": 512,
+                "height": 512,
+                "colour": "icc",
+                "ppi": 502
+            },
+            {
+                "page": 1,
+                "type": "smask",
+                "width": 512,
+                "height": 512,
+                "colour": "gray",
+                "ppi": 502
+            }
+        ],
+        "text": {
+            "page-1": "Báo cáo kết quả học kỳ End-of-term academic report Trường THPT Nguyễn Hiền Học kỳ 1 2026-2027 · 07/09/2026 – 18/12/2026 Lập bởi: Phòng Đào tạo Lập lúc: 06/12/2026 09:00 (Asia/Ho_Chi_Minh)",
+            "page-2": "Tổng quan học kỳ 2 2 11/14 78.6 % Học sinh đang học Lớp Buổi có mặt trên tổng buổi Tỷ lệ đi học 29.000.000 22.000.000 1 Asia/Ho_Chi_Minh Học phí phải thu (VND) Học phí đã thu (VND) Học sinh nghỉ giữa kỳ Múi giờ của số liệu Kết quả theo lớp Môn học / Course Mã môn Giáo viên Phòng Sĩ số Tỷ lệ đi học Điểm trung bình Ngữ văn 11 LIT-11 Thầy Hoàng Đức Long Chưa xếp phòng 2 100.0 % 9.00 Toán 11 MATH11 Cô Nguyễn Thị Mai A2-01 2 66.7 % 7.75 Tổng số lớp trong học kỳ: 2 Phương pháp tính: Sĩ số không tính học sinh đã nghỉ học; điểm trung bình chỉ tính bản ghi điểm còn hiệu lực; học phí đã trừ các khoản điều chỉnh. Tài liệu nội bộ. Dữ liệu trong báo cáo này là dữ liệu mẫu của một trường học không tồn tại."
+        }
+    }
+}

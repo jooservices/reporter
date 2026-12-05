@@ -9,13 +9,16 @@ FROM ${PHP_IMAGE}
 COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
+# poppler-utils reads the finished PDFs back, exactly as the host does, so the runtime matrix runs
+# the reference and render suites instead of skipping them. gd measures a rasterized page and
+# pdo_pgsql reads the reference databases; neither is needed by the package itself.
 ARG WITH_PCOV
 RUN set -eux; \
     apt-get update; \
-    apt-get install -y --no-install-recommends git unzip; \
+    apt-get install -y --no-install-recommends git unzip poppler-utils; \
     apt-get clean; \
     rm -rf /var/lib/apt/lists/*; \
-    install-php-extensions mbstring; \
+    install-php-extensions mbstring gd pdo_pgsql zip; \
     if [ "${WITH_PCOV}" = "1" ]; then \
         install-php-extensions pcov; \
         echo 'pcov.enabled=0' > /usr/local/etc/php/conf.d/zz-pcov.ini; \

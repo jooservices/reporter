@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace JOOservices\Reporter\Tests\Unit;
 
+use JOOservices\Reporter\Tests\Support\Raster;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -54,6 +55,25 @@ final class BrandAssetsTest extends TestCase
             1.41,
             round($size[1] / $size[0], 2),
             $file . ': the page keeps the A4 ratio',
+        );
+    }
+
+    #[DataProvider('covers')]
+    public function testACoverNeverCutsOffItsOwnLabel(string $file): void
+    {
+        $image = Raster::load($this->asset($file));
+        $width = imagesx($image);
+
+        // The institution's name is written in white on the coloured band at the top. If the name is
+        // wider than the artwork, its last letters run off the right edge, which no reader can read
+        // and no later layout can repair. The band's ink must stop before the edge.
+        $band = Raster::lightBox($image, 360, 150, $width - 360, 180);
+        $margin = $width - 1 - $band['right'];
+
+        self::assertGreaterThanOrEqual(
+            40,
+            $margin,
+            $file . ': the label reaches within ' . $margin . ' pixels of the right edge',
         );
     }
 

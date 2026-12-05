@@ -11,6 +11,15 @@ services:
         PHP_IMAGE: php:8.5-cli
         WITH_PCOV: "1"
     image: jooservices-reporter-php85
+    environment:
+      # Inside the compose network the services answer on their own names, not on the host ports.
+      REPORTER_FIXTURES_DSN: "pgsql:host=fixtures-db;port=5432;dbname=reporter_fixtures"
+      REPORTER_RENDERER_URL: "http://renderer:3000"
+    depends_on:
+      fixtures-db:
+        condition: service_healthy
+      renderer:
+        condition: service_healthy
     # The container runs as the invoking user: the artifacts it writes stay owned by that user, and
     # the filesystem-failure tests, which only mean anything for a non-root process, really run.
     user: "${REPORTER_UID:-1000}:${REPORTER_GID:-1000}"
@@ -27,6 +36,15 @@ services:
       args:
         PHP_IMAGE: php:8.6-cli
     image: jooservices-reporter-php86
+    environment:
+      # Inside the compose network the services answer on their own names, not on the host ports.
+      REPORTER_FIXTURES_DSN: "pgsql:host=fixtures-db;port=5432;dbname=reporter_fixtures"
+      REPORTER_RENDERER_URL: "http://renderer:3000"
+    depends_on:
+      fixtures-db:
+        condition: service_healthy
+      renderer:
+        condition: service_healthy
     user: "${REPORTER_UID:-1000}:${REPORTER_GID:-1000}"
     working_dir: /package
     volumes:

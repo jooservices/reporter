@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Renders the two finished PDF reports and records what a reader sees in them: pages, page size,
+# embedded fonts, placed images and the text of every page. That record is the approval the tests
+# compare against; regenerate it only when the report really changed, and review the difference.
+#
+# Needs the fixtures database and the renderer: tools/fixtures-db reset && tools/gotenberg up
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+php tests/Fixtures/golden/pdf-build.php "$@"

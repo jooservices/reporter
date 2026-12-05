@@ -51,7 +51,16 @@ final class PdfEngineTest extends TestCase
             $body,
             'and so is every asset, byte for byte',
         );
-        self::assertStringEndsWith("--{$boundary}--\r\n", $body, 'the bundle is closed');
+        self::assertStringContainsString(
+            "--{$boundary}\r\nContent-Disposition: form-data; name=\"preferCssPageSize\"\r\n\r\ntrue\r\n",
+            $body,
+            'the template owns the page size, so Chromium is told to use it instead of US Letter',
+        );
+        self::assertStringEndsWith(
+            "Content-Disposition: form-data; name=\"preferCssPageSize\"\r\n\r\ntrue\r\n--{$boundary}--\r\n",
+            $body,
+            'the field is the last part and the bundle is closed',
+        );
     }
 
     public function testABaseUrlWithATrailingSlashDoesNotProduceADoubleSlash(): void

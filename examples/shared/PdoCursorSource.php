@@ -16,13 +16,7 @@ use PDOStatement;
  */
 final class PdoCursorSource implements RowSourceFactory
 {
-    public function __construct(private readonly PDO $connection)
-    {
-    }
-
-    public function create(): RowSource
-    {
-        return new PdoCursor($this->connection, <<<'SQL'
+    private const DEFAULT_SQL = <<<'SQL'
             SELECT d.name AS department,
                    p.code AS patient,
                    to_char(e.started_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') AS started_on,
@@ -34,8 +28,19 @@ final class PdoCursorSource implements RowSourceFactory
             JOIN hospital.invoice i ON i.encounter_id = e.id
             WHERE (e.started_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
                   BETWEEN DATE '2026-11-01' AND DATE '2026-11-30'
-            ORDER BY e.id
-            SQL);
+        ORDER BY e.id
+        SQL;
+
+    /**
+     * @param string|null $sql the query to stream; the outpatient encounters of the period by default
+     */
+    public function __construct(private readonly PDO $connection, private readonly ?string $sql = null)
+    {
+    }
+
+    public function create(): RowSource
+    {
+        return new PdoCursor($this->connection, $this->sql ?? self::DEFAULT_SQL);
     }
 }
 

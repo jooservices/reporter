@@ -1,8 +1,8 @@
-.PHONY: precheck verify validate lint test test-coverage coverage-check mutation traceability smoke fixtures golden renderer
+.PHONY: precheck verify validate lint test test-coverage coverage-check mutation traceability smoke fixtures golden golden-pdf covers renderer
 
 precheck: validate lint fixtures test
 
-verify: validate lint traceability golden fixtures renderer test-coverage coverage-check mutation
+verify: validate lint traceability golden fixtures renderer golden-pdf covers test-coverage coverage-check mutation
 
 validate:
 	composer validate --strict
@@ -33,6 +33,15 @@ golden:
 
 smoke:
 	tools/clean-consumer-smoke
+
+# Fails when the finished PDF reports no longer look the way they were approved. It renders through
+# Chromium, so it runs after the renderer is up and the databases are seeded.
+golden-pdf:
+	tools/build-golden-pdf check
+
+# Fails when a cover no longer looks the way it was approved, measured on the rasterized page.
+covers:
+	tools/build-cover-snapshots check
 
 # Rebuilds the two reference databases from the repository before the suites that measure them.
 fixtures:

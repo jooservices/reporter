@@ -45,6 +45,26 @@ function logo(string $path, array $ink, array $accent, string $kind): void
 }
 
 /**
+ * Draws one label at the largest size at which it fits the width it is given, and returns that size.
+ */
+function fit(GdImage $image, float $size, int $x, int $y, int $colour, string $font, string $text, int $available): float
+{
+    while ($size > 8.0) {
+        $box = imagettfbbox($size, 0, $font, $text);
+
+        if (!is_array($box) || abs($box[2] - $box[0]) <= $available) {
+            break;
+        }
+
+        $size -= 0.5;
+    }
+
+    imagettftext($image, $size, 0, $x, $y, $colour, $font, $text);
+
+    return $size;
+}
+
+/**
  * Draws an A4 cover at 150 dpi: a band of the institution colour, its name, and the mark.
  */
 function cover(string $path, string $logoPath, array $ink, array $accent, string $name, string $tagline): void
@@ -66,9 +86,12 @@ function cover(string $path, string $logoPath, array $ink, array $accent, string
     imagecopyresampled($image, $logo, 80, 90, 0, 0, 260, 260, 512, 512);
 
     $font = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf";
-    imagettftext($image, 42, 0, 380, 220, $white, $font, $name);
-    imagettftext($image, 20, 0, 380, 280, $white, $font, $tagline);
-    imagettftext($image, 16, 0, 80, 560, $main, $font, "Kỳ báo cáo / Reporting period");
+    // The institution names differ in length, so each label is drawn at the largest size that still
+    // leaves a margin to the right edge: a name must never be cut off by its own artwork.
+    $available = $width - 380 - 80;
+    fit($image, 42, 380, 220, $white, $font, $name, $available);
+    fit($image, 20, 380, 280, $white, $font, $tagline, $available);
+    fit($image, 16, 80, 560, $main, $font, "Kỳ báo cáo / Reporting period", $width - 160);
 
     imagepng($image, $path);
 }

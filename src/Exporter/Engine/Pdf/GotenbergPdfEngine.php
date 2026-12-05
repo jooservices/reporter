@@ -57,6 +57,9 @@ final readonly class GotenbergPdfEngine implements PdfEngine
             $body .= $this->part($boundary, basename($path), $this->read($name, $path));
         }
 
+        // The template declares its own @page size and margins, so Chromium must use them instead of
+        // the service default, which is US Letter.
+        $body .= $this->field($boundary, 'preferCssPageSize', 'true');
         $body .= '--' . $boundary . "--\r\n";
 
         $request = $this->requests
@@ -124,6 +127,16 @@ final readonly class GotenbergPdfEngine implements PdfEngine
         }
 
         return $contents;
+    }
+
+    /**
+     * One ordinary form field of the conversion request.
+     */
+    private function field(string $boundary, string $name, string $value): string
+    {
+        return '--' . $boundary . "\r\n"
+            . 'Content-Disposition: form-data; name="' . $name . "\"\r\n\r\n"
+            . $value . "\r\n";
     }
 
     private function part(string $boundary, string $filename, string $contents): string

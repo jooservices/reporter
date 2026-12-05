@@ -14,6 +14,12 @@ composer install --no-interaction --prefer-dist --no-progress
 tools/check-traceability
 "${COMPOSER_VENDOR_DIR}/bin/phpunit"
 
+# The approved artifacts are checked on every runtime: a document a reader receives must not depend
+# on the PHP version that wrote it.
+tools/build-golden-fixtures check
+tools/build-golden-pdf check
+tools/build-cover-snapshots check
+
 if php -m | grep -qi '^pcov$'; then
     php -d pcov.enabled=1 "${COMPOSER_VENDOR_DIR}/bin/phpunit" \
         --coverage-cobertura "build/cobertura-php${version}.xml"
