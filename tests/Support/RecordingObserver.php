@@ -27,6 +27,14 @@ final class RecordingObserver implements ExportObserver
         $this->events[] = 'started:' . $request->reportId;
     }
 
+    /** @var list<array{rows: int, bytes: int}> */
+    public array $progress = [];
+
+    public function exportProgress(string $reportId, int $rowsRead, int $bytesWritten): void
+    {
+        $this->progress[] = ['rows' => $rowsRead, 'bytes' => $bytesWritten];
+    }
+
     public function exportFinished(ExportResult $result): void
     {
         $this->events[] = 'finished:' . $result->reportId;

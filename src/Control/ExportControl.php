@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace JOOservices\Reporter\Control;
 
+use JOOservices\Reporter\Diagnostics\ExportObserver;
+use JOOservices\Reporter\Diagnostics\NullObserver;
 use JOOservices\Reporter\Exception\ConfigurationException;
 use JOOservices\Reporter\Exception\ExportCancelledException;
 use JOOservices\Reporter\Exception\LimitExceededException;
@@ -15,6 +17,10 @@ use JOOservices\Reporter\Exception\LimitExceededException;
 final class ExportControl
 {
     private float $startedAt;
+
+    private ExportObserver $observer;
+
+    private string $reportId = '';
 
     public function __construct(
         public readonly Limits $limits = new Limits(),
@@ -28,6 +34,17 @@ final class ExportControl
         }
 
         $this->startedAt = hrtime(true) / 1e9;
+        $this->observer = new NullObserver();
+    }
+
+    /**
+     * The service tells the control who is watching, so progress is reported from the one place that
+     * already counts rows and bytes.
+     */
+    public function watch(ExportObserver $observer, string $reportId): void
+    {
+        $this->observer = $observer;
+        $this->reportId = $reportId;
     }
 
     /**
@@ -39,6 +56,8 @@ final class ExportControl
         if ($rowsRead % $this->checkEvery !== 0) {
             return;
         }
+
+        $this->observer->exportProgress($this->reportId, $rowsRead, $bytesWritten);
 
         if ($this->cancellation->isCancelled()) {
             throw new ExportCancelledException('The caller cancelled this export.', [

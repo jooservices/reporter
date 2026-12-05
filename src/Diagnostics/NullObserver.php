@@ -17,6 +17,10 @@ final class NullObserver implements ExportObserver
     {
     }
 
+    public function exportProgress(string $reportId, int $rowsRead, int $bytesWritten): void
+    {
+    }
+
     public function exportFinished(ExportResult $result): void
     {
     }

@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Measures a streaming export: rows, bytes, rows per second, stage times and the peak memory of the
+# process. The numbers are printed, never asserted - a threshold without a measurement behind it is
+# a guess, and the test suite asserts the bound that matters (memory does not grow with rows).
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+rows="${1:-200000}"
+
+php -d memory_limit=256M -r '
+require "vendor/autoload.php";
+require "tests/Support/CountingRowSourceFactory.php";
+
+use JOOservices\Reporter\Control\ExportControl;
+use JOOservices\Reporter\Exporter\ExporterRegistry;
+use JOOservices\Reporter\Exporter\Format\Csv\CsvExporter;
+use JOOservices\Reporter\Exporter\Format\Jsonl\JsonlExporter;
+use JOOservices\Reporter\ExportRequest;
+use JOOservices\Reporter\Format;
+use JOOservices\Reporter\Formatter\FormatterRegistry;
+use JOOservices\Reporter\Planner;
+use JOOservices\Reporter\Report\Column;
+use JOOservices\Reporter\Report\ColumnType;
+use JOOservices\Reporter\Report\ReportDefinition;
+use JOOservices\Reporter\Report\ReportInput;
+use JOOservices\Reporter\Report\ReportPlan;
+use JOOservices\Reporter\Report\ReportRegistry;
+use JOOservices\Reporter\ReportService;
+use JOOservices\Reporter\Target\FileTarget;
+use JOOservices\Reporter\Tests\Support\CountingRowSourceFactory;
+
+$rows = (int) $argv[1];
+$sources = new CountingRowSourceFactory($rows);
+
+$definition = new class ($sources) implements ReportDefinition {
+    public function __construct(private readonly CountingRowSourceFactory $sources) {}
+
+    public function id(): string { return "benchmark"; }
+
+    public function plan(ReportInput $input): ReportPlan
+    {
+        return new ReportPlan($this->id(), [
+            new Column("department", "Khoa"),
+            new Column("note", "Ghi chú"),
+            new Column("people", "Số người", ColumnType::Integer),
+        ], $this->sources, new DateTimeZone("Asia/Ho_Chi_Minh"));
+    }
+};
+
+$formatters = new FormatterRegistry();
+$service = new ReportService(new Planner(
+    new ReportRegistry([$definition]),
+    new ExporterRegistry([new CsvExporter(), new JsonlExporter()]),
+    $formatters,
+    new DateTimeZone("Asia/Ho_Chi_Minh"),
+), $formatters);
+
+$baseline = memory_get_peak_usage(true);
+
+foreach ([Format::CSV, Format::JSONL] as $format) {
+    $path = sys_get_temp_dir() . "/reporter-benchmark." . $format;
+    $result = $service->export(
+        new ExportRequest("benchmark", ReportInput::ofRows([]), $format),
+        new FileTarget($path),
+        new ExportControl(),
+    );
+    $seconds = $result->diagnostics->totalSeconds();
+
+    printf(
+        "%-5s rows=%d bytes=%d seconds=%.3f rows/sec=%d stages=%s peak_growth=%.1f MB\n",
+        $format,
+        $result->rows->written,
+        $result->file->bytes,
+        $seconds,
+        $seconds > 0 ? (int) round($result->rows->written / $seconds) : 0,
+        json_encode(array_map(static fn (float $s): string => sprintf("%.3f", $s), $result->diagnostics->stages)),
+        (memory_get_peak_usage(true) - $baseline) / 1048576,
+    );
+
+    unlink($path);
+}
+' "${rows}"

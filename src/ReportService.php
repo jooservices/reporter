@@ -35,6 +35,7 @@ final readonly class ReportService
         ?ExportControl $control = null,
     ): ExportResult {
         $control ??= new ExportControl();
+        $control->watch($this->observer, $request->reportId);
 
         $this->observer->exportStarted($request);
 
