@@ -8,6 +8,10 @@ set -euo pipefail
 php -v | head -1
 version="$(php -r 'echo PHP_MAJOR_VERSION . PHP_MINOR_VERSION;')"
 export COMPOSER_VENDOR_DIR="build/vendor-php${version}"
+# The published examples and the artifact recorders are separate PHP processes that require their
+# own project's autoloader. In a container there is no such project, so they are told where this
+# runtime's dependencies are.
+export REPORTER_AUTOLOAD="${PWD}/${COMPOSER_VENDOR_DIR}/autoload.php"
 
 composer validate --strict
 composer install --no-interaction --prefer-dist --no-progress

@@ -19,7 +19,9 @@ use JOOservices\Reporter\ReportService;
 use JOOservices\Reporter\Target\FileTarget;
 use Phalcon\Di\Di;
 
-require __DIR__ . '/../../vendor/autoload.php';
+// A consumer requires the autoloader of its own project. REPORTER_AUTOLOAD overrides that for
+// a runtime matrix container, where the dependencies live in a directory of their own.
+require getenv('REPORTER_AUTOLOAD') ?: __DIR__ . '/../../vendor/autoload.php';
 require __DIR__ . '/../shared/DepartmentHeadcountReport.php';
 
 $directory = $argv[1] ?? sys_get_temp_dir();
