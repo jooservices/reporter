@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace JOOservices\Reporter\Tests\Unit\Exporter\Csv;
 
 use JOOservices\Reporter\Capability\Capability;
+use JOOservices\Reporter\Control\ExportControl;
 use JOOservices\Reporter\Exception\RowSourceException;
 use JOOservices\Reporter\Exception\StoreException;
 use JOOservices\Reporter\Exporter\Format\Csv\CsvExporter;
@@ -45,6 +46,7 @@ final class CsvExporterTest extends TestCase
             ]),
             new StoreTarget($store, 'reports/unicode.csv'),
             new FormatterRegistry(),
+            new ExportControl(),
         );
 
         self::assertSame(
@@ -70,6 +72,7 @@ final class CsvExporterTest extends TestCase
             $this->plan([]),
             new StoreTarget($store, 'reports/empty.csv'),
             new FormatterRegistry(),
+            new ExportControl(),
         );
 
         self::assertSame("\"Khoa, phòng\",Ghi chú,Số người\r\n", $store->contents('reports/empty.csv'));
@@ -84,6 +87,7 @@ final class CsvExporterTest extends TestCase
             $this->plan([['department' => '=cmd|calc', 'note' => '-1+1', 'people' => 1]]),
             new StoreTarget($store, 'reports/formula.csv'),
             new FormatterRegistry(),
+            new ExportControl(),
         );
 
         self::assertSame(
@@ -102,6 +106,7 @@ final class CsvExporterTest extends TestCase
             $plan,
             new StoreTarget($store, 'reports/headers.csv'),
             new FormatterRegistry(),
+            new ExportControl(),
         );
 
         self::assertSame("=total,-delta\r\n'=1,ok\r\n", $store->contents('reports/headers.csv'));
@@ -117,6 +122,7 @@ final class CsvExporterTest extends TestCase
             $this->plan([['department' => 'Nhi', 'note' => 'ok', 'people' => 5]]),
             new StoreTarget($store, 'reports/bom.csv'),
             new FormatterRegistry(),
+            new ExportControl(),
         );
 
         $written = $store->contents('reports/bom.csv');
@@ -127,6 +133,7 @@ final class CsvExporterTest extends TestCase
             $this->plan([['department' => 'Nhi', 'note' => 'ok', 'people' => 5]]),
             new StoreTarget(new InMemoryFileStore(), 'reports/no-bom.csv'),
             new FormatterRegistry(),
+            new ExportControl(),
         )->file->bytes);
     }
 
@@ -139,6 +146,7 @@ final class CsvExporterTest extends TestCase
             $plan,
             new StoreTarget(new InMemoryFileStore(), 'reports/closed.csv'),
             new FormatterRegistry(),
+            new ExportControl(),
         );
 
         self::assertNotNull($sources->last);
@@ -154,6 +162,7 @@ final class CsvExporterTest extends TestCase
             $this->plan([['department' => "O'Hara;Nhi", 'note' => '=1+1', 'people' => 3]]),
             new StoreTarget($store, 'reports/options.csv'),
             new FormatterRegistry(),
+            new ExportControl(),
         );
 
         self::assertSame(
@@ -171,6 +180,7 @@ final class CsvExporterTest extends TestCase
             $this->plan([['department' => 'Nhi', 'note' => 'ok', 'people' => 5]]),
             new StreamTarget($stream),
             new FormatterRegistry(),
+            new ExportControl(),
         );
 
         rewind($stream);
@@ -194,6 +204,7 @@ final class CsvExporterTest extends TestCase
                 $this->plan([], $sources),
                 new StoreTarget($store, 'reports/failed.csv'),
                 new FormatterRegistry(),
+                new ExportControl(),
             );
             self::fail('a failing row source must not produce an artifact');
         } catch (RowSourceException $failure) {
@@ -214,6 +225,7 @@ final class CsvExporterTest extends TestCase
                 $this->plan([['department' => 'Nhi', 'note' => 'ok', 'people' => 5]]),
                 new StoreTarget($store, 'reports/unpublishable.csv'),
                 new FormatterRegistry(),
+                new ExportControl(),
             );
             self::fail('a destination that cannot publish must raise a typed failure');
         } catch (StoreException $failure) {
@@ -232,6 +244,7 @@ final class CsvExporterTest extends TestCase
                 $this->plan([]),
                 new StreamTarget($stream),
                 new FormatterRegistry(),
+                new ExportControl(),
             );
             self::fail('a read-only destination must not look like a successful export');
         } catch (StoreException $failure) {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace JOOservices\Reporter\Tests\Support;
 
 use JOOservices\Reporter\Capability\Capability;
+use JOOservices\Reporter\Control\ExportControl;
 use JOOservices\Reporter\Diagnostics\RowCounts;
 use JOOservices\Reporter\Exporter\ExportOutcome;
 use JOOservices\Reporter\Exporter\Exporter;
@@ -51,8 +52,12 @@ final class FakeExporter implements Exporter
         return $this->capabilities;
     }
 
-    public function export(ReportPlan $plan, Target $target, FormatterRegistry $formatters): ExportOutcome
-    {
+    public function export(
+        ReportPlan $plan,
+        Target $target,
+        FormatterRegistry $formatters,
+        ExportControl $control,
+    ): ExportOutcome {
         if ($this->failure !== null) {
             throw $this->failure;
         }
@@ -65,6 +70,7 @@ final class FakeExporter implements Exporter
             foreach ($source->open() as $row) {
                 $this->rows[] = array_values($plan->presentRow($row, $formatters));
                 ++$written;
+                $control->guard($written, $written * 16);
             }
         } finally {
             $source->close();

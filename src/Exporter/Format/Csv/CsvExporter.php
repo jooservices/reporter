@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace JOOservices\Reporter\Exporter\Format\Csv;
 
 use JOOservices\Reporter\Capability\Capability;
+use JOOservices\Reporter\Control\ExportControl;
 use JOOservices\Reporter\Diagnostics\RowCounts;
 use JOOservices\Reporter\Exception\StoreException;
 use JOOservices\Reporter\Exporter\CellPolicy;
@@ -43,8 +44,12 @@ final readonly class CsvExporter implements Exporter
         return [Capability::Streaming];
     }
 
-    public function export(ReportPlan $plan, Target $target, FormatterRegistry $formatters): ExportOutcome
-    {
+    public function export(
+        ReportPlan $plan,
+        Target $target,
+        FormatterRegistry $formatters,
+        ExportControl $control,
+    ): ExportOutcome {
         $cells = new CellPolicy($this->options->sanitizeFormulas);
         $sink = $this->sinks->for($target);
         $stream = $sink->open();
@@ -57,6 +62,7 @@ final readonly class CsvExporter implements Exporter
 
             foreach ($source->open() as $row) {
                 ++$read;
+                $control->guard($read, $bytes);
                 $values = $plan->presentRow($row, $formatters);
                 $bytes += $this->writeRow($stream, $values, $cells);
                 ++$written;

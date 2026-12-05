@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace JOOservices\Reporter\Exporter;
 
 use JOOservices\Reporter\Capability\Capability;
+use JOOservices\Reporter\Control\ExportControl;
 use JOOservices\Reporter\Formatter\FormatterRegistry;
 use JOOservices\Reporter\Report\ReportPlan;
 use JOOservices\Reporter\Target\Target;
@@ -22,5 +23,10 @@ interface Exporter
      */
     public function capabilities(): array;
 
-    public function export(ReportPlan $plan, Target $target, FormatterRegistry $formatters): ExportOutcome;
+    public function export(
+        ReportPlan $plan,
+        Target $target,
+        FormatterRegistry $formatters,
+        ExportControl $control,
+    ): ExportOutcome;
 }

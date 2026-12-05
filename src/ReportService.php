@@ -6,6 +6,7 @@ namespace JOOservices\Reporter;
 
 use DateTimeImmutable;
 use JOOservices\Reporter\Capability\Capability;
+use JOOservices\Reporter\Control\ExportControl;
 use JOOservices\Reporter\Diagnostics\ExportDiagnostics;
 use JOOservices\Reporter\Diagnostics\ExportObserver;
 use JOOservices\Reporter\Diagnostics\NullObserver;
@@ -28,8 +29,13 @@ final readonly class ReportService
     ) {
     }
 
-    public function export(ExportRequest $request, Target $target): ExportResult
-    {
+    public function export(
+        ExportRequest $request,
+        Target $target,
+        ?ExportControl $control = null,
+    ): ExportResult {
+        $control ??= new ExportControl();
+
         $this->observer->exportStarted($request);
 
         $timer = new StageTimer();
@@ -41,7 +47,7 @@ final readonly class ReportService
             $timer->stop('plan');
 
             $timer->start('export');
-            $outcome = $planned->exporter->export($planned->plan, $target, $this->formatters);
+            $outcome = $planned->exporter->export($planned->plan, $target, $this->formatters, $control);
             $timer->stop('export');
         } catch (ReporterException $failure) {
             $this->observer->exportFailed($request, $failure);
