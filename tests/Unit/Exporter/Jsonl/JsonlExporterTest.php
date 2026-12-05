@@ -6,6 +6,9 @@ namespace JOOservices\Reporter\Tests\Unit\Exporter\Jsonl;
 
 use JOOservices\Reporter\Capability\Capability;
 use JOOservices\Reporter\Control\ExportControl;
+use JOOservices\Reporter\Control\Limits;
+use JOOservices\Reporter\Control\NeverCancelled;
+use JOOservices\Reporter\Exception\LimitExceededException;
 use JOOservices\Reporter\Exception\MappingException;
 use JOOservices\Reporter\Exception\RowSourceException;
 use JOOservices\Reporter\Exception\StoreException;
@@ -19,6 +22,7 @@ use JOOservices\Reporter\Target\StoreTarget;
 use JOOservices\Reporter\Target\StreamTarget;
 use JOOservices\Reporter\Tests\Support\FailingRowSourceFactory;
 use JOOservices\Reporter\Tests\Support\InMemoryFileStore;
+use JOOservices\Reporter\Tests\Support\RecordingRowSourceFactory;
 use JOOservices\Reporter\Tests\Support\UnicodeReport;
 use PHPUnit\Framework\TestCase;
 
@@ -54,6 +58,9 @@ final class JsonlExporterTest extends TestCase
             $written,
         );
         self::assertSame(2, $outcome->rows->written);
+        self::assertSame(2, $outcome->rows->read);
+        self::assertSame(2, $outcome->rows->accepted);
+        self::assertSame(0, $outcome->rows->skipped);
         self::assertSame(strlen($written), $outcome->file->bytes);
         self::assertSame('application/x-ndjson; charset=utf-8', $outcome->file->contentType);
         self::assertSame(0, $outcome->sanitizedCells, 'JSON needs no formula policy');
@@ -80,6 +87,30 @@ final class JsonlExporterTest extends TestCase
         );
     }
 
+    public function testStopsAtTheRowLimitAndPublishesNothing(): void
+    {
+        $store = new InMemoryFileStore();
+
+        try {
+            (new JsonlExporter())->export(
+                $this->plan([
+                    ['department' => 'Nhi', 'note' => 'ok', 'people' => 1],
+                    ['department' => 'Nội', 'note' => 'ok', 'people' => 2],
+                    ['department' => 'Sản', 'note' => 'ok', 'people' => 3],
+                ]),
+                new StoreTarget($store, 'reports/limited.jsonl'),
+                new FormatterRegistry(),
+                new ExportControl(new Limits(maxRows: 2), new NeverCancelled(), 1),
+            );
+            self::fail('an export past its row limit must not publish');
+        } catch (LimitExceededException $failure) {
+            self::assertSame('maxRows', $failure->context()['limit']);
+            self::assertSame(3, $failure->context()['rows']);
+            self::assertSame([], $store->committed);
+            self::assertSame(['reports/limited.jsonl'], $store->discarded);
+        }
+    }
+
     public function testWritesNothingForAnEmptyReport(): void
     {
         $store = new InMemoryFileStore();
@@ -94,6 +125,22 @@ final class JsonlExporterTest extends TestCase
         self::assertSame('', $store->contents('reports/empty.jsonl'), 'JSON Lines has no header');
         self::assertSame(0, $outcome->rows->written);
         self::assertSame(0, $outcome->file->bytes);
+    }
+
+    public function testClosesTheSourceAfterASuccessfulExport(): void
+    {
+        $sources = new RecordingRowSourceFactory([['department' => 'Nhi', 'note' => 'ok', 'people' => 5]]);
+        $plan = $this->plan([]);
+
+        (new JsonlExporter())->export(
+            new ReportPlan($plan->reportId, $plan->columns, $sources, $plan->timezone, $plan->metadata),
+            new StoreTarget(new InMemoryFileStore(), 'reports/closed.jsonl'),
+            new FormatterRegistry(),
+            new ExportControl(),
+        );
+
+        self::assertNotNull($sources->last);
+        self::assertTrue($sources->last->isClosed(), 'a finished export releases its source');
     }
 
     public function testWritesIntoAStreamTheCallerOwns(): void

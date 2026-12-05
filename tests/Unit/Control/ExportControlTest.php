@@ -16,6 +16,17 @@ use PHPUnit\Framework\TestCase;
 
 final class ExportControlTest extends TestCase
 {
+    public function testTheDefaultsAreNoLimitsNoCancellationAndACheckEveryFiveHundredRows(): void
+    {
+        $control = new ExportControl();
+
+        self::assertSame(500, $control->checkEvery);
+        self::assertNull($control->limits->maxRows);
+        self::assertNull($control->limits->maxBytes);
+        self::assertNull($control->limits->maxSeconds);
+        self::assertInstanceOf(NeverCancelled::class, $control->cancellation);
+    }
+
     public function testAnUnlimitedExportIsNeverStopped(): void
     {
         $control = new ExportControl();
@@ -26,6 +37,16 @@ final class ExportControlTest extends TestCase
         self::assertFalse($control->cancellation->isCancelled());
         self::assertNull($control->limits->maxRows);
         self::assertGreaterThanOrEqual(0.0, $control->elapsed());
+    }
+
+    public function testReportsElapsedTimeInSeconds(): void
+    {
+        $control = new ExportControl();
+        usleep(20_000);
+        $elapsed = $control->elapsed();
+
+        self::assertGreaterThan(0.015, $elapsed, 'twenty milliseconds must be visible');
+        self::assertLessThan(5.0, $elapsed, 'the clock must report seconds, not another unit');
     }
 
     public function testChecksOnlyEveryNthRowSoWatchingCostsNothing(): void
