@@ -43,6 +43,7 @@ final class FixtureDatabaseTest extends TestCase
     public static function fixtures(): iterable
     {
         yield 'hospital' => ['hospital'];
+        yield 'school' => ['school'];
     }
 
     public function testTheHospitalSeedForcesTheCasesAReportMustSurvive(): void
@@ -91,6 +92,59 @@ final class FixtureDatabaseTest extends TestCase
                    AND (started_at AT TIME ZONE 'UTC')::date = DATE '2026-10-31'",
             ),
             'an encounter that falls on a different day in UTC than locally',
+        );
+    }
+
+public function testTheSchoolSeedForcesTheCasesAReportMustSurvive(): void
+    {
+        FixtureDatabase::rebuild('school');
+
+        $count = static fn (string $sql): int => FixtureDatabase::count($sql);
+
+        self::assertSame(2, $count('SELECT count(*) FROM school.term'), 'two terms');
+        self::assertSame(
+            1,
+            $count('SELECT count(*) FROM school.enrollment WHERE withdrawn_on IS NOT NULL'),
+            'a withdrawal',
+        );
+        self::assertSame(
+            1,
+            $count('SELECT count(*) FROM school.grade WHERE superseded_by IS NOT NULL'),
+            'a changed grade',
+        );
+        self::assertSame(
+            1,
+            $count('SELECT count(*) FROM school.adjustment WHERE amount < 0'),
+            'a credit adjustment',
+        );
+        self::assertSame(
+            2,
+            $count(
+                'SELECT count(*) FROM school.tuition_invoice i
+                 WHERE i.term_id = 2
+                   AND coalesce((SELECT sum(p.amount) FROM school.fee_payment p
+                       WHERE p.invoice_id = i.id), 0) < i.total',
+            ),
+            'two invoices that are not fully paid',
+        );
+        self::assertSame(
+            1,
+            $count(
+                'SELECT count(*) FROM (SELECT e.student_id FROM school.enrollment e
+                 JOIN school.class c ON c.id = e.class_id
+                 GROUP BY e.student_id HAVING count(DISTINCT c.term_id) > 1) AS crossing',
+            ),
+            'a student enrolled across two terms',
+        );
+        self::assertSame(
+            1,
+            $count("SELECT count(*) FROM school.attendance WHERE status = 'absent' AND enrollment_id = 2"),
+            'an absence',
+        );
+        self::assertSame(
+            1,
+            $count('SELECT count(*) FROM school.guardian WHERE phone IS NULL'),
+            'a null optional field',
         );
     }
 }
