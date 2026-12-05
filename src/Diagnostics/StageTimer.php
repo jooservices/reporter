@@ -23,7 +23,7 @@ final class StageTimer
             throw new ConfigurationException('A stage needs a name.');
         }
 
-        $this->started[$stage] = hrtime(true) / 1_000_000_000;
+        $this->started[$stage] = self::seconds();
     }
 
     public function stop(string $stage): void
@@ -32,8 +32,17 @@ final class StageTimer
             throw new ConfigurationException('This stage was never started.', ['stage' => $stage]);
         }
 
-        $this->durations[$stage] = (hrtime(true) / 1_000_000_000) - $this->started[$stage];
+        $this->durations[$stage] = self::seconds() - $this->started[$stage];
         unset($this->started[$stage]);
+    }
+
+    /**
+     * The monotonic clock in seconds. Nanoseconds are divided by a float so the conversion is not a
+     * magic integer sitting in two places.
+     */
+    private static function seconds(): float
+    {
+        return hrtime(true) / 1e9;
     }
 
     /**

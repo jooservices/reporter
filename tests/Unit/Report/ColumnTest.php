@@ -29,27 +29,36 @@ final class ColumnTest extends TestCase
         self::assertNull($column->formatterId);
     }
 
-    public function testRefusesAnEmptyKey(): void
+    public function testRefusesAnEmptyKeyAndSaysWhichColumnItWas(): void
     {
-        $this->expectException(ConfigurationException::class);
-        $this->expectExceptionMessage('A column key cannot be empty.');
-
-        new Column('', 'Name');
+        try {
+            new Column('', 'Name');
+            self::fail('a column without a key cannot be exported');
+        } catch (ConfigurationException $failure) {
+            self::assertSame('A column key cannot be empty.', $failure->getMessage());
+            self::assertSame(['header' => 'Name'], $failure->context());
+        }
     }
 
-    public function testRefusesAnEmptyHeader(): void
+    public function testRefusesAnEmptyHeaderAndSaysWhichColumnItWas(): void
     {
-        $this->expectException(ConfigurationException::class);
-        $this->expectExceptionMessage('A column header cannot be empty.');
-
-        new Column('name', '');
+        try {
+            new Column('name', '');
+            self::fail('a column without a header cannot be exported');
+        } catch (ConfigurationException $failure) {
+            self::assertSame('A column header cannot be empty.', $failure->getMessage());
+            self::assertSame(['key' => 'name'], $failure->context());
+        }
     }
 
-    public function testRefusesAnEmptyFormatterId(): void
+    public function testRefusesAnEmptyFormatterIdAndSaysWhichColumnItWas(): void
     {
-        $this->expectException(ConfigurationException::class);
-        $this->expectExceptionMessage('A column formatter id cannot be empty.');
-
-        new Column('name', 'Name', ColumnType::Text, '');
+        try {
+            new Column('name', 'Name', ColumnType::Text, '');
+            self::fail('a column cannot name an empty formatter');
+        } catch (ConfigurationException $failure) {
+            self::assertSame('A column formatter id cannot be empty.', $failure->getMessage());
+            self::assertSame(['key' => 'name'], $failure->context());
+        }
     }
 }

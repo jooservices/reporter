@@ -38,12 +38,15 @@ final class ExportRequestTest extends TestCase
         new ExportRequest('', ReportInput::ofRows([]), Format::CSV);
     }
 
-    public function testRefusesAnEmptyFormatId(): void
+    public function testRefusesAnEmptyFormatIdAndSaysWhichReportAskedForIt(): void
     {
-        $this->expectException(ConfigurationException::class);
-        $this->expectExceptionMessage('An export request needs a format id.');
-
-        new ExportRequest('invoice-totals', ReportInput::ofRows([]), '');
+        try {
+            new ExportRequest('invoice-totals', ReportInput::ofRows([]), '');
+            self::fail('an export without a format cannot be planned');
+        } catch (ConfigurationException $failure) {
+            self::assertSame('An export request needs a format id.', $failure->getMessage());
+            self::assertSame(['report' => 'invoice-totals'], $failure->context());
+        }
     }
 
     public function testRefusesAnOptionThatCannotBeStored(): void

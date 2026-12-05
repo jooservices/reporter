@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+# Installs the package the way a consumer does - from a clean scratch project, through Composer -
+# then runs the documented example and checks the artifact it promises.
+set -euo pipefail
+
+package_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+workspace="$(mktemp -d)"
+trap 'rm -rf "${workspace}"' EXIT
+
+cd "${workspace}"
+
+cat > composer.json <<JSON
+{
+    "name": "jooservices/reporter-clean-consumer",
+    "description": "Scratch consumer that proves the package installs and runs from outside its repository.",
+    "repositories": [
+        {
+            "type": "path",
+            "url": "${package_root}",
+            "options": { "symlink": false }
+        }
+    ],
+    "require": {
+        "jooservices/reporter": "*@dev"
+    },
+    "config": { "allow-plugins": {} },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
+JSON
+
+composer install --no-interaction --prefer-dist --no-progress --quiet
+
+cat > export.php <<'PHP'
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use JOOservices\Reporter\Exporter\ExporterRegistry;
+use JOOservices\Reporter\Exporter\Format\Csv\CsvExporter;
+use JOOservices\Reporter\ExportRequest;
+use JOOservices\Reporter\Format;
+use JOOservices\Reporter\Formatter\FormatterRegistry;
+use JOOservices\Reporter\Planner;
+use JOOservices\Reporter\Report\Column;
+use JOOservices\Reporter\Report\ColumnType;
+use JOOservices\Reporter\Report\ReportDefinition;
+use JOOservices\Reporter\Report\ReportInput;
+use JOOservices\Reporter\Report\ReportPlan;
+use JOOservices\Reporter\Report\ReportRegistry;
+use JOOservices\Reporter\Report\Source\ArrayRowSourceFactory;
+use JOOservices\Reporter\ReportService;
+use JOOservices\Reporter\Target\FileTarget;
+
+final readonly class ClinicVisitsReport implements ReportDefinition
+{
+    public function id(): string
+    {
+        return 'clinic-visits';
+    }
+
+    public function plan(ReportInput $input): ReportPlan
+    {
+        return new ReportPlan(
+            $this->id(),
+            [
+                new Column('clinic', 'Clinic'),
+                new Column('visits', 'Visits', ColumnType::Integer),
+                new Column('billed', 'Billed', ColumnType::Decimal),
+            ],
+            new ArrayRowSourceFactory($input->rows()),
+            new DateTimeZone('Asia/Ho_Chi_Minh'),
+        );
+    }
+}
+
+$formatters = new FormatterRegistry();
+$service = new ReportService(
+    new Planner(
+        new ReportRegistry([new ClinicVisitsReport()]),
+        new ExporterRegistry([new CsvExporter()]),
+        $formatters,
+        new DateTimeZone('Asia/Ho_Chi_Minh'),
+    ),
+    $formatters,
+);
+
+$result = $service->export(
+    new ExportRequest('clinic-visits', ReportInput::ofRows([
+        ['clinic' => 'Clinic A, central', 'visits' => 412, 'billed' => '184500.00'],
+        ['clinic' => 'Clinic B', 'visits' => 97, 'billed' => '42100.50'],
+    ]), Format::CSV),
+    new FileTarget(__DIR__ . '/clinic-visits.csv'),
+);
+
+printf("%s|%d|%d\n", (string) $result->file->uri, $result->file->bytes, $result->rows->written);
+PHP
+
+output="$(php export.php)"
+artifact="${output%%|*}"
+rows="${output##*|}"
+
+test -f "${artifact}" || { echo "FAILED: the example published no artifact"; exit 1; }
+test "${rows}" = "2" || { echo "FAILED: expected 2 rows, got ${rows}"; exit 1; }
+
+expected='Clinic,Visits,Billed\r\n"Clinic A, central",412,184500.00\r\nClinic B,97,42100.50\r\n'
+actual="$(php -r 'echo addcslashes(file_get_contents($argv[1]), "\r\n");' "${artifact}")"
+
+if [[ "${actual}" != "${expected}" ]]; then
+    echo "FAILED: the artifact does not match the approved fixture"
+    echo "expected: ${expected}"
+    echo "actual:   ${actual}"
+    exit 1
+fi
+
+php -r '
+require "vendor/autoload.php";
+new JOOservices\Reporter\Formatter\FormatterRegistry();
+$loaded = array_filter(get_declared_classes(), static fn (string $c): bool => str_starts_with($c, "Phalcon\\") || str_starts_with($c, "Illuminate\\"));
+exit($loaded === [] ? 0 : 1);
+' || { echo "FAILED: a framework class reached a clean consumer"; exit 1; }
+
+echo "CLEAN CONSUMER OK: ${artifact} (${rows} rows, $(stat -c%s "${artifact}") bytes, sha256 $(sha256sum "${artifact}" | cut -d' ' -f1))"

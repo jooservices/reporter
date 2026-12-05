@@ -81,6 +81,9 @@ final class ColumnTypeTest extends TestCase
     {
         yield 'text from array' => [ColumnType::Text, ['a'], 'a string, an integer or a float'];
         yield 'integer from words' => [ColumnType::Integer, '12a', 'an integer or a string of digits'];
+        yield 'integer with a prefix' => [ColumnType::Integer, 'x12', 'an integer or a string of digits'];
+        yield 'decimal with a prefix' => [ColumnType::Decimal, 'x1250.75', 'never a float'];
+        yield 'decimal with a suffix' => [ColumnType::Decimal, '1250.75đ', 'never a float'];
         yield 'integer from float' => [ColumnType::Integer, 1.5, 'an integer or a string of digits'];
         yield 'decimal from float' => [ColumnType::Decimal, 1250.75, 'never a float'];
         yield 'decimal from words' => [ColumnType::Decimal, '1,250.75', 'never a float'];

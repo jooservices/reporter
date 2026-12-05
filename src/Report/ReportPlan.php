@@ -37,17 +37,14 @@ final readonly class ReportPlan
             throw new ConfigurationException('A plan needs at least one column.', ['report' => $reportId]);
         }
 
-        $seen = [];
+        $keys = array_map(static fn (Column $column): string => $column->key, $columns);
+        $duplicates = array_keys(array_filter(array_count_values($keys), static fn (int $n): bool => $n > 1));
 
-        foreach ($columns as $column) {
-            if (isset($seen[$column->key])) {
-                throw new ConfigurationException('Column keys must be unique within a report.', [
-                    'report' => $reportId,
-                    'key' => $column->key,
-                ]);
-            }
-
-            $seen[$column->key] = true;
+        if ($duplicates !== []) {
+            throw new ConfigurationException('Column keys must be unique within a report.', [
+                'report' => $reportId,
+                'keys' => implode(', ', $duplicates),
+            ]);
         }
 
         $this->columns = $columns;

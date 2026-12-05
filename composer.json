@@ -25,6 +25,7 @@
         "ext-mbstring": "*"
     },
     "require-dev": {
+        "infection/infection": "^0.35",
         "phalcon/phalcon": "^6.0",
         "phpstan/phpstan": "^2.0",
         "phpunit/phpunit": "^13.0",
@@ -41,7 +42,10 @@
         "platform": {
             "php": "8.5.13"
         },
-        "sort-packages": true
+        "sort-packages": true,
+        "allow-plugins": {
+            "infection/extension-installer": true
+        }
     },
     "autoload": {
         "psr-4": {
@@ -63,12 +67,17 @@
             "@lint:phpcs"
         ],
         "test": "phpunit --no-coverage",
-        "test:coverage": "XDEBUG_MODE=coverage php -d memory_limit=2G vendor/bin/phpunit --coverage-cobertura build/cobertura.xml",
+        "test:coverage": "php -d pcov.enabled=1 vendor/bin/phpunit --coverage-cobertura build/cobertura.xml",
         "coverage:check": "php tools/check-coverage.php build/cobertura.xml 100",
         "ci": [
             "@lint",
+            "@traceability",
             "@test:coverage",
-            "@coverage:check"
-        ]
+            "@coverage:check",
+            "@mutation"
+        ],
+        "mutation": "php -d memory_limit=2G infection --threads=max --no-progress --no-interaction --initial-tests-php-options=\"-d pcov.enabled=1\"",
+        "traceability": "tools/check-traceability",
+        "smoke:clean-consumer": "tools/clean-consumer-smoke"
     }
 }

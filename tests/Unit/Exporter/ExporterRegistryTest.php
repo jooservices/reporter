@@ -32,10 +32,13 @@ final class ExporterRegistryTest extends TestCase
     {
         $registry = new ExporterRegistry([new FakeExporter(Format::CSV)]);
 
-        $this->expectException(ConfigurationException::class);
-        $this->expectExceptionMessage('An exporter for this format is already registered.');
-
-        $registry->register(new FakeExporter(Format::CSV));
+        try {
+            $registry->register(new FakeExporter(Format::CSV));
+            self::fail('two exporters cannot claim one format');
+        } catch (ConfigurationException $failure) {
+            self::assertSame('An exporter for this format is already registered.', $failure->getMessage());
+            self::assertSame(['format' => 'csv'], $failure->context());
+        }
     }
 
     public function testAnUnknownFormatNamesWhatIsRegistered(): void

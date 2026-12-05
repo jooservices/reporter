@@ -49,16 +49,11 @@ final readonly class CsvExporter implements Exporter
         $sink = $this->sinks->for($target);
         $stream = $sink->open();
         $source = $plan->rowSource->create();
-        $bytes = 0;
         $read = 0;
         $written = 0;
 
         try {
-            if ($this->options->byteOrderMark) {
-                $bytes += $this->write($stream, "\xEF\xBB\xBF");
-            }
-
-            $bytes += $this->writeRow($stream, $plan->headers(), new CellPolicy(false));
+            $bytes = $this->write($stream, $this->preamble() . $this->row($plan->headers(), new CellPolicy(false)));
 
             foreach ($source->open() as $row) {
                 ++$read;
@@ -82,11 +77,24 @@ final readonly class CsvExporter implements Exporter
         );
     }
 
+    private function preamble(): string
+    {
+        return $this->options->byteOrderMark ? "\xEF\xBB\xBF" : '';
+    }
+
     /**
      * @param resource $stream
      * @param list<string|int|bool|null> $values
      */
     private function writeRow($stream, array $values, CellPolicy $cells): int
+    {
+        return $this->write($stream, $this->row($values, $cells));
+    }
+
+    /**
+     * @param list<string|int|bool|null> $values
+     */
+    private function row(array $values, CellPolicy $cells): string
     {
         $fields = [];
 
@@ -94,7 +102,7 @@ final readonly class CsvExporter implements Exporter
             $fields[] = $this->enclose($cells->apply($value));
         }
 
-        return $this->write($stream, implode($this->options->delimiter, $fields) . $this->options->lineEnding);
+        return implode($this->options->delimiter, $fields) . $this->options->lineEnding;
     }
 
     private function enclose(string $field): string

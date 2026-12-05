@@ -49,7 +49,8 @@ foreach ($xml->xpath('//class') ?: [] as $class) {
     }
 }
 
-printf("line coverage %.2f%% (gate %.2f%%), branch coverage %.2f%% (reported)\n", $lineRate, $minimum, $branchRate);
+$branches = $branchRate > 0.0 ? sprintf('%.2f%%', $branchRate) : 'not measured by this driver';
+printf("line coverage %.2f%% (gate %.2f%%), branch coverage %s\n", $lineRate, $minimum, $branches);
 
 if ($failed === []) {
     echo "every file meets the line-coverage gate\n";

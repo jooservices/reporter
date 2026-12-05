@@ -138,6 +138,51 @@ final class LocalFileStoreTest extends TestCase
         } catch (StoreException $failure) {
             self::assertSame('The artifact could not be published.', $failure->getMessage());
             self::assertSame($path, $failure->context()['key']);
+            self::assertSame($staged, $failure->context()['staged']);
+            self::assertStringContainsString('No such file or directory', (string) $failure->context()['reason']);
+            self::assertFileExists($staged, 'the staged artifact is still there to retry or discard');
+        }
+    }
+
+    public function testReportsAnUnwritableDirectoryInsteadOfAWarning(): void
+    {
+        if (posix_getuid() === 0) {
+            self::markTestSkipped('root can write into a read-only directory');
+        }
+
+        $locked = $this->directory . '/read-only';
+        mkdir($locked, 0o555);
+
+        try {
+            (new LocalFileStore())->openStream($locked . '/report.csv');
+            self::fail('a read-only directory is not a writable destination');
+        } catch (StoreException $failure) {
+            self::assertSame('The destination could not be opened for writing.', $failure->getMessage());
+            self::assertSame($locked . '/report.csv', $failure->context()['key']);
+            self::assertStringContainsString('Permission denied', (string) $failure->context()['reason']);
+        } finally {
+            rmdir($locked);
+        }
+    }
+
+    public function testReportsAnUnreadableStagedArtifactInsteadOfPublishingIt(): void
+    {
+        if (posix_getuid() === 0) {
+            self::markTestSkipped('root can read a file with no permissions');
+        }
+
+        $staged = $this->directory . '/unreadable.tmp';
+        file_put_contents($staged, 'bytes');
+        chmod($staged, 0o000);
+
+        try {
+            (new LocalFileStore())->publish($this->directory . '/report.pdf', $staged);
+            self::fail('an artifact that cannot be read must not be published');
+        } catch (StoreException $failure) {
+            self::assertSame('The artifact could not be read.', $failure->getMessage());
+            self::assertStringContainsString('Permission denied', (string) $failure->context()['reason']);
+        } finally {
+            chmod($staged, 0o600);
         }
     }
 }

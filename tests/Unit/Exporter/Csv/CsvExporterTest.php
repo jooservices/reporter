@@ -17,7 +17,9 @@ use JOOservices\Reporter\Target\StoreTarget;
 use JOOservices\Reporter\Target\StreamTarget;
 use JOOservices\Reporter\Tests\Support\FailingPublishStore;
 use JOOservices\Reporter\Tests\Support\FailingRowSourceFactory;
+use JOOservices\Reporter\Tests\Support\FormulaHeaderReport;
 use JOOservices\Reporter\Tests\Support\InMemoryFileStore;
+use JOOservices\Reporter\Tests\Support\RecordingRowSourceFactory;
 use JOOservices\Reporter\Tests\Support\UnicodeReport;
 use PHPUnit\Framework\TestCase;
 
@@ -89,6 +91,58 @@ final class CsvExporterTest extends TestCase
             $store->contents('reports/formula.csv'),
         );
         self::assertSame(2, $outcome->sanitizedCells);
+    }
+
+    public function testWritesTheReportsOwnHeadersExactlyAsDeclared(): void
+    {
+        $store = new InMemoryFileStore();
+        $plan = (new FormulaHeaderReport())->plan(ReportInput::ofRows([['a' => '=1', 'b' => 'ok']]));
+
+        $outcome = (new CsvExporter())->export(
+            $plan,
+            new StoreTarget($store, 'reports/headers.csv'),
+            new FormatterRegistry(),
+        );
+
+        self::assertSame("=total,-delta\r\n'=1,ok\r\n", $store->contents('reports/headers.csv'));
+        self::assertSame(1, $outcome->sanitizedCells, 'only the row value was changed');
+    }
+
+    public function testCountsEveryByteItWroteIncludingTheByteOrderMark(): void
+    {
+        $store = new InMemoryFileStore();
+        $exporter = new CsvExporter(new CsvOptions(byteOrderMark: true));
+
+        $outcome = $exporter->export(
+            $this->plan([['department' => 'Nhi', 'note' => 'ok', 'people' => 5]]),
+            new StoreTarget($store, 'reports/bom.csv'),
+            new FormatterRegistry(),
+        );
+
+        $written = $store->contents('reports/bom.csv');
+
+        self::assertStringStartsWith("\xEF\xBB\xBF", $written);
+        self::assertSame(strlen($written), $outcome->file->bytes);
+        self::assertSame(strlen($written) - 3, (new CsvExporter())->export(
+            $this->plan([['department' => 'Nhi', 'note' => 'ok', 'people' => 5]]),
+            new StoreTarget(new InMemoryFileStore(), 'reports/no-bom.csv'),
+            new FormatterRegistry(),
+        )->file->bytes);
+    }
+
+    public function testClosesTheSourceAfterASuccessfulExport(): void
+    {
+        $sources = new RecordingRowSourceFactory([['department' => 'Nhi', 'note' => 'ok', 'people' => 5]]);
+        $plan = $this->planWith($sources);
+
+        (new CsvExporter())->export(
+            $plan,
+            new StoreTarget(new InMemoryFileStore(), 'reports/closed.csv'),
+            new FormatterRegistry(),
+        );
+
+        self::assertNotNull($sources->last);
+        self::assertTrue($sources->last->isClosed(), 'a finished export releases its source');
     }
 
     public function testHonoursDelimiterEnclosureLineEndingAndByteOrderMark(): void
@@ -182,9 +236,17 @@ final class CsvExporterTest extends TestCase
             self::fail('a read-only destination must not look like a successful export');
         } catch (StoreException $failure) {
             self::assertSame('The destination stopped accepting bytes.', $failure->getMessage());
+            self::assertSame(['bytes' => 39], $failure->context());
         } finally {
             fclose($stream);
         }
+    }
+
+    private function planWith(RecordingRowSourceFactory $sources): ReportPlan
+    {
+        $plan = $this->plan([]);
+
+        return new ReportPlan($plan->reportId, $plan->columns, $sources, $plan->timezone, $plan->metadata);
     }
 
     /**

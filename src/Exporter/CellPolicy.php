@@ -49,18 +49,10 @@ final class CellPolicy
 
     private function asText(string|int|bool|null $value): string
     {
-        if ($value === null) {
-            return '';
+        if (is_bool($value)) {
+            return $value ? 'true' : 'false';
         }
 
-        if ($value === true) {
-            return 'true';
-        }
-
-        if ($value === false) {
-            return 'false';
-        }
-
-        return (string) $value;
+        return (string) ($value ?? '');
     }
 }

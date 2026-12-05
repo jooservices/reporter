@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use JOOservices\Reporter\Diagnostics\ExportDiagnostics;
 use JOOservices\Reporter\Diagnostics\NullObserver;
 use JOOservices\Reporter\Diagnostics\RowCounts;
+use JOOservices\Reporter\Exporter\ExportOutcome;
 use JOOservices\Reporter\Diagnostics\StageTimer;
 use JOOservices\Reporter\Exception\ConfigurationException;
 use JOOservices\Reporter\ExportRequest;
@@ -59,6 +60,49 @@ final class StageTimerTest extends TestCase
         } catch (ConfigurationException $failure) {
             self::assertSame(['stage' => 'export'], $failure->context());
         }
+    }
+
+    public function testCountersStartAtZeroAndKeepWhatTheyWereGiven(): void
+    {
+        $empty = new RowCounts();
+
+        self::assertSame(0, $empty->read);
+        self::assertSame(0, $empty->accepted);
+        self::assertSame(0, $empty->written);
+        self::assertSame(0, $empty->skipped);
+
+        $counted = new RowCounts(read: 9, accepted: 8, written: 7, skipped: 1);
+
+        self::assertSame(9, $counted->read);
+        self::assertSame(8, $counted->accepted);
+        self::assertSame(7, $counted->written);
+        self::assertSame(1, $counted->skipped);
+    }
+
+    public function testAnOutcomeReportsNoSanitizedCellUnlessOneWasChanged(): void
+    {
+        $file = new FileResult('/tmp/report.csv', 10, 'text/csv');
+
+        self::assertSame(0, (new ExportOutcome($file, new RowCounts()))->sanitizedCells);
+        self::assertSame(3, (new ExportOutcome($file, new RowCounts(), 3))->sanitizedCells);
+    }
+
+    public function testAFailureWithoutContextReportsAnEmptyContext(): void
+    {
+        self::assertSame([], (new ConfigurationException('no context'))->context());
+    }
+
+    public function testAStageDurationIsMeasuredInSeconds(): void
+    {
+        $timer = new StageTimer();
+        $timer->start('export');
+        usleep(20_000);
+        $timer->stop('export');
+
+        $seconds = $timer->durations()['export'];
+
+        self::assertGreaterThan(0.015, $seconds, 'twenty milliseconds must be visible');
+        self::assertLessThan(5.0, $seconds, 'the clock must report seconds, not another unit');
     }
 
     public function testDiagnosticsSumTheirStages(): void

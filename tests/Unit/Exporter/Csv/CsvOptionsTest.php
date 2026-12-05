@@ -34,18 +34,24 @@ final class CsvOptionsTest extends TestCase
 
     public function testRefusesADelimiterThatIsNotOneByte(): void
     {
-        $this->expectException(ConfigurationException::class);
-        $this->expectExceptionMessage('A CSV delimiter is exactly one byte.');
-
-        new CsvOptions('||');
+        try {
+            new CsvOptions('||');
+            self::fail('a two byte delimiter is not a CSV delimiter');
+        } catch (ConfigurationException $failure) {
+            self::assertSame('A CSV delimiter is exactly one byte.', $failure->getMessage());
+            self::assertSame(['delimiter' => '||'], $failure->context());
+        }
     }
 
     public function testRefusesAnEnclosureThatIsNotOneByte(): void
     {
-        $this->expectException(ConfigurationException::class);
-        $this->expectExceptionMessage('A CSV enclosure is exactly one byte.');
-
-        new CsvOptions(',', '');
+        try {
+            new CsvOptions(',', '');
+            self::fail('an empty enclosure is not a CSV enclosure');
+        } catch (ConfigurationException $failure) {
+            self::assertSame('A CSV enclosure is exactly one byte.', $failure->getMessage());
+            self::assertSame(['enclosure' => ''], $failure->context());
+        }
     }
 
     public function testRefusesAnUnknownLineEnding(): void

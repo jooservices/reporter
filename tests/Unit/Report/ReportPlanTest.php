@@ -52,23 +52,29 @@ final class ReportPlanTest extends TestCase
 
     public function testRefusesAPlanWithoutColumns(): void
     {
-        $this->expectException(ConfigurationException::class);
-        $this->expectExceptionMessage('A plan needs at least one column.');
-
-        new ReportPlan('invoices', [], new ArrayRowSourceFactory([]), new DateTimeZone('UTC'));
+        try {
+            new ReportPlan('invoices', [], new ArrayRowSourceFactory([]), new DateTimeZone('UTC'));
+            self::fail('a report with no column has nothing to export');
+        } catch (ConfigurationException $failure) {
+            self::assertSame('A plan needs at least one column.', $failure->getMessage());
+            self::assertSame(['report' => 'invoices'], $failure->context());
+        }
     }
 
-    public function testRefusesDuplicateColumnKeys(): void
+    public function testRefusesDuplicateColumnKeysAndNamesThem(): void
     {
-        $this->expectException(ConfigurationException::class);
-        $this->expectExceptionMessage('Column keys must be unique within a report.');
-
-        new ReportPlan(
-            'invoices',
-            [new Column('a', 'A'), new Column('a', 'Another A')],
-            new ArrayRowSourceFactory([]),
-            new DateTimeZone('UTC'),
-        );
+        try {
+            new ReportPlan(
+                'invoices',
+                [new Column('a', 'A'), new Column('a', 'Another A'), new Column('b', 'B'), new Column('b', 'B2')],
+                new ArrayRowSourceFactory([]),
+                new DateTimeZone('UTC'),
+            );
+            self::fail('two columns cannot share a key');
+        } catch (ConfigurationException $failure) {
+            self::assertSame('Column keys must be unique within a report.', $failure->getMessage());
+            self::assertSame(['report' => 'invoices', 'keys' => 'a, b'], $failure->context());
+        }
     }
 
     public function testAMissingColumnInARowIsAMappingFailure(): void

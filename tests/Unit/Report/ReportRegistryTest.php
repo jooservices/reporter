@@ -37,10 +37,13 @@ final class ReportRegistryTest extends TestCase
     {
         $registry = new ReportRegistry([new InvoiceTotalsReport()]);
 
-        $this->expectException(ConfigurationException::class);
-        $this->expectExceptionMessage('A report with this id is already registered.');
-
-        $registry->register(new InvoiceTotalsReport());
+        try {
+            $registry->register(new InvoiceTotalsReport());
+            self::fail('two reports cannot share an id');
+        } catch (ConfigurationException $failure) {
+            self::assertSame('A report with this id is already registered.', $failure->getMessage());
+            self::assertSame(['report' => 'invoice-totals'], $failure->context());
+        }
     }
 
     public function testAnUnknownIdNamesWhatIsRegistered(): void

@@ -35,10 +35,13 @@ final class FormatterRegistryTest extends TestCase
     {
         $registry = new FormatterRegistry(['upper' => new UpperCaseFormatter()]);
 
-        $this->expectException(ConfigurationException::class);
-        $this->expectExceptionMessage('A formatter with this id is already registered.');
-
-        $registry->register('upper', new UpperCaseFormatter());
+        try {
+            $registry->register('upper', new UpperCaseFormatter());
+            self::fail('two formatters cannot share an id');
+        } catch (ConfigurationException $failure) {
+            self::assertSame('A formatter with this id is already registered.', $failure->getMessage());
+            self::assertSame(['formatter' => 'upper'], $failure->context());
+        }
     }
 
     public function testAnUnknownIdIsAConfigurationFailure(): void

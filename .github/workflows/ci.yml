@@ -14,8 +14,12 @@ concurrency:
 
 jobs:
   quality:
-    name: Lint and unit tests
+    name: PHP ${{ matrix.php }} quality chain
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.5', '8.6']
     steps:
       - name: Check out the repository
         uses: actions/checkout@v5
@@ -23,9 +27,9 @@ jobs:
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.5'
+          php-version: ${{ matrix.php }}
           extensions: json, mbstring
-          coverage: xdebug
+          coverage: pcov
           tools: composer:v2
 
       - name: Validate composer.json
@@ -34,5 +38,25 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
-      - name: Lint, analyse, test and gate coverage
+      - name: Report the runtime under test
+        run: php -v
+
+      - name: Lint, analyse, trace, test, gate coverage and mutate
         run: composer ci
+
+      - name: Audit dependencies
+        run: composer audit
+
+      - name: Install the package in a clean consumer and export a real artifact
+        run: tools/clean-consumer-smoke
+
+      - name: Keep the measurements of this run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: measurements-php-${{ matrix.php }}
+          path: |
+            build/cobertura.xml
+            build/infection.txt
+            build/infection-summary.txt
+          if-no-files-found: warn
