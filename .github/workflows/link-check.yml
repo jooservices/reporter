@@ -1,0 +1,36 @@
+# The documentation points at real pages: a link that rots is a defect in the documentation.
+name: Link check
+
+on:
+  push:
+    branches: [develop, main]
+    paths: ['**.md']
+  pull_request:
+    branches: [develop, main]
+    paths: ['**.md']
+  schedule:
+    - cron: '7 3 * * 2'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    name: Check the documentation links
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run lychee
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --no-progress --max-concurrency 4 --accept 200,206,429 './**/*.md'
+          fail: true

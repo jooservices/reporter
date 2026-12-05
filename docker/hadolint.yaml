@@ -1,0 +1,9 @@
+# Two rules do not apply to these images, and each is named here rather than silenced in the file.
+ignored:
+  # DL3006 wants a tagged base image. The base is a build argument on purpose: the same Dockerfile
+  # builds both promised runtimes, and compose passes the exact tag for each.
+  - DL3006
+  # DL3008 wants every apt package pinned to a version. These images are rebuilt from the current
+  # Debian repository, where a pinned version disappears within weeks and the build then fails for
+  # everyone; the packages installed are tools for the test run, not part of the published package.
+  - DL3008

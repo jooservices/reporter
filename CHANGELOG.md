@@ -1,0 +1,27 @@
+# Changelog
+
+Every notable change to `jooservices/reporter`. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
+[semantic versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- CSV and JSON Lines exporters with a documented output contract, verified against independent
+  readers.
+- Lazy row sources: an export reads a database cursor or a generator once, closes it on every path,
+  and keeps constant memory for the streaming formats.
+- Streaming XLSX and ODS through OpenSpout, with documented and measured sheet limits, and a
+  designed workbook filled through PhpSpreadsheet that keeps its styles, logo and layout.
+- PDF output: plain PHP templates, selectable engines (Gotenberg driving Chromium, Dompdf in
+  process), assets restricted to allowed directories, and tables that paginate with a repeated
+  heading.
+- Export control: row limits, cancellation and exact progress, with diagnostics that carry duration,
+  rows, bytes and stages and never carry report data.
+- Replaceable ports for reports, row sources, formatters, engines, templates and file stores, all
+  registered by id, so a consumer extends the service without editing it.
+- The two reference reports, built from isolated PostgreSQL fixtures whose totals are checked against
+  reviewed SQL oracles.
+
+[Unreleased]: https://github.com/jooservices/reporter/commits/develop

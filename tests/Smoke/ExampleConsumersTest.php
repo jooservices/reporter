@@ -7,25 +7,35 @@ namespace JOOservices\Reporter\Tests\Smoke;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Runs the two published examples the way a developer runs them, in their own PHP process, and
- * proves that a plain consumer and a Phalcon consumer produce the same artifact from the same
- * report, and that the plain run loads no framework class at all.
+ * Runs the published examples the way a developer runs them, in their own PHP process, and proves
+ * that a plain consumer, a Phalcon consumer and a Laravel consumer produce the same artifact from
+ * the same report, and that the plain run loads no framework class at all.
  */
 final class ExampleConsumersTest extends TestCase
 {
+    /** The published consumers, and the example each one runs. */
+    private const CONSUMERS = ['plain', 'phalcon', 'laravel'];
+
+    private const EXAMPLES = [
+        'plain' => 'examples/plain-php/export.php',
+        'phalcon' => 'examples/phalcon/export.php',
+        'laravel' => 'examples/laravel/export.php',
+    ];
+
     private string $directory;
 
     protected function setUp(): void
     {
         $directory = sys_get_temp_dir() . '/jrpt-smoke-' . bin2hex(random_bytes(6));
-        mkdir($directory . '/plain', 0o777, true);
-        mkdir($directory . '/phalcon', 0o777, true);
+        foreach (self::CONSUMERS as $consumer) {
+            mkdir($directory . '/' . $consumer, 0o777, true);
+        }
         $this->directory = $directory;
     }
 
     protected function tearDown(): void
     {
-        foreach (['plain', 'phalcon'] as $consumer) {
+        foreach (self::CONSUMERS as $consumer) {
             foreach (glob($this->directory . '/' . $consumer . '/*') ?: [] as $leftover) {
                 unlink($leftover);
             }
@@ -36,33 +46,37 @@ final class ExampleConsumersTest extends TestCase
         rmdir($this->directory);
     }
 
-    public function testBothConsumersPublishTheSameArtifact(): void
+    public function testEveryConsumerPublishesTheSameArtifact(): void
     {
-        $plain = $this->runExample('examples/plain-php/export.php', $this->directory . '/plain');
-        $phalcon = $this->runExample('examples/phalcon/export.php', $this->directory . '/phalcon');
+        $artifacts = [];
 
-        $plainArtifact = $this->directory . '/plain/department-headcount.csv';
-        $phalconArtifact = $this->directory . '/phalcon/department-headcount.csv';
+        foreach (self::CONSUMERS as $consumer) {
+            $directory = $this->directory . '/' . $consumer;
+            $output = $this->runExample(self::EXAMPLES[$consumer], $directory);
+            $artifact = $directory . '/department-headcount.csv';
 
-        self::assertFileExists($plainArtifact, 'the plain example documents this output path');
-        self::assertFileExists($phalconArtifact, 'the Phalcon example documents this output path');
-        self::assertSame(
-            file_get_contents($plainArtifact),
-            file_get_contents($phalconArtifact),
-            'the same report through two consumers must produce the same bytes',
-        );
-        self::assertStringContainsString('rows: 2', $plain);
-        self::assertStringContainsString('rows: 2', $phalcon);
-        self::assertSame(
-            hash_file('sha256', $plainArtifact),
-            hash_file('sha256', $phalconArtifact),
-        );
+            self::assertFileExists($artifact, $consumer . ': the example documents this output path');
+            self::assertStringContainsString('rows: 2', $output, $consumer . ': the rows it wrote');
+
+            $artifacts[$consumer] = $artifact;
+        }
 
         $expected = "Department,People,Monthly payroll,Reviewed\r\n"
             . "Cardiology,18,184500.00,2026-12-01\r\n"
             . "\"Paediatrics, outpatient\",11,96250.50,2026-12-01\r\n";
 
-        self::assertSame($expected, file_get_contents($plainArtifact));
+        foreach ($artifacts as $consumer => $artifact) {
+            self::assertSame(
+                $expected,
+                file_get_contents($artifact),
+                $consumer . ': the same report through any consumer must produce the same bytes',
+            );
+            self::assertSame(
+                hash_file('sha256', $artifacts['plain']),
+                hash_file('sha256', $artifact),
+                $consumer . ': the published artifact differs from the plain one',
+            );
+        }
     }
 
     public function testThePlainConsumerLoadsNoFrameworkClass(): void
@@ -70,7 +84,7 @@ final class ExampleConsumersTest extends TestCase
         $script = 'require "vendor/autoload.php";'
             . 'require "examples/shared/DepartmentHeadcountReport.php";'
             . '$loaded = array_filter(get_declared_classes(), static fn (string $c): bool'
-            . ' => str_starts_with($c, "Phalcon\\\\"));'
+            . ' => str_starts_with($c, "Phalcon\\\\") || str_starts_with($c, "Illuminate\\\\"));'
             . 'echo count($loaded);';
 
         $output = [];
@@ -79,7 +93,7 @@ final class ExampleConsumersTest extends TestCase
         exec($command, $output, $status);
 
         self::assertSame(0, $status);
-        self::assertSame(['0'], $output, 'Reporter and its report contracts pull in no Phalcon class');
+        self::assertSame(['0'], $output, 'Reporter and its report contracts pull in no framework class');
     }
 
     private function runExample(string $example, string $directory): string

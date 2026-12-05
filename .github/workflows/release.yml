@@ -1,0 +1,76 @@
+# A release happens when a version tag is pushed, and only after the same gates a pull request runs.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify the tagged commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout the tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Refuse a tag that is not on a release branch
+        run: |
+          git fetch origin main develop
+          if git merge-base --is-ancestor "${GITHUB_SHA}" origin/main; then
+            echo "The tagged commit is on main."
+          elif git merge-base --is-ancestor "${GITHUB_SHA}" origin/develop; then
+            echo "The tagged commit is on develop."
+          else
+            echo "Refusing the release: the tagged commit is on no release branch." >&2
+            exit 1
+          fi
+
+      - name: Run the gate chain on the oldest promised runtime
+        run: tools/matrix php85
+
+      - name: Run the gate chain on the newest promised runtime
+        run: tools/matrix php86
+
+      - name: Install the package from a scratch project and run its example
+        run: tools/clean-consumer-smoke
+
+      - name: Check that the changelog names this version
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          version="${RELEASE_TAG#v}"
+          if ! grep -q "^## \[${version}\]" CHANGELOG.md; then
+            echo "CHANGELOG.md has no section for ${version}." >&2
+            exit 1
+          fi
+
+  publish:
+    name: Publish the release
+    needs: [verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout the tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Create the GitHub release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          generate_release_notes: true
+          draft: false
+          prerelease: false

@@ -16,7 +16,7 @@
     "authors": [
         {
             "name": "Viet Vu",
-            "email": "jooservices@gmail.com"
+            "email": "admin@jooservices.com"
         }
     ],
     "require": {
@@ -26,6 +26,7 @@
     },
     "require-dev": {
         "dompdf/dompdf": "^3.1",
+        "illuminate/container": "^12",
         "infection/infection": "^0.35",
         "nyholm/psr7": "^1.8",
         "openspout/openspout": "^5.15",
@@ -79,6 +80,8 @@
             "@lint",
             "@traceability",
             "@golden",
+            "@golden:pdf",
+            "@covers",
             "@test:coverage",
             "@coverage:check",
             "@mutation"
@@ -86,6 +89,9 @@
         "mutation": "php -d memory_limit=2G infection --threads=max --no-progress --no-interaction --initial-tests-php-options=\"-d pcov.enabled=1\"",
         "traceability": "tools/check-traceability",
         "smoke:clean-consumer": "tools/clean-consumer-smoke",
-        "golden": "tools/build-golden-fixtures check"
+        "golden": "tools/build-golden-fixtures check",
+        "golden:pdf": "tools/build-golden-pdf check",
+        "covers": "tools/build-cover-snapshots check",
+        "scan": "tools/scan"
     }
 }

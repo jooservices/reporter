@@ -93,5 +93,6 @@ final class CleanConsumerTest extends TestCase
 
         self::assertSame([], array_values($frameworkClasses));
         self::assertFalse(class_exists('Phalcon\\Di\\Di', false));
+        self::assertFalse(class_exists('Illuminate\\Container\\Container', false));
     }
 }

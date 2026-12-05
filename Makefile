@@ -1,4 +1,4 @@
-.PHONY: precheck verify validate lint test test-coverage coverage-check mutation traceability smoke fixtures golden golden-pdf covers renderer
+.PHONY: precheck verify validate lint test test-coverage coverage-check mutation traceability smoke fixtures golden golden-pdf covers renderer scan
 
 precheck: validate lint fixtures test
 
@@ -50,3 +50,8 @@ fixtures:
 # Starts the PDF renderer the high-fidelity path uses, with the fonts the templates declare.
 renderer:
 	tools/gotenberg up
+
+# The security and workflow scanners, each in its own pinned container: the same run locally and in
+# CI. Needs the network the first time, to pull the images and the Semgrep ruleset.
+scan:
+	tools/scan

@@ -1,15 +1,17 @@
 # Examples
 
-Both consumers export the same report from the same fixture, so their artifacts are identical.
+All three consumers export the same report from the same fixture, so their artifacts are identical.
 
 ```bash
 composer install
-mkdir -p build/examples/plain build/examples/phalcon
+mkdir -p build/examples/plain build/examples/phalcon build/examples/laravel
 
 php examples/plain-php/export.php build/examples/plain
 php examples/phalcon/export.php build/examples/phalcon
+php examples/laravel/export.php build/examples/laravel
 
 diff build/examples/plain/department-headcount.csv build/examples/phalcon/department-headcount.csv
+diff build/examples/plain/department-headcount.csv build/examples/laravel/department-headcount.csv
 ```
 
 Each command prints the artifact path, its size in bytes, the rows written, the sha256 of what was
@@ -17,9 +19,10 @@ published and the measured duration. The file is `department-headcount.csv` in t
 the first argument; without an argument both write into the system temporary directory.
 
 `examples/plain-php/export.php` builds the service directly. `examples/phalcon/export.php` registers
-the same service in a Phalcon v6 container (`Phalcon\Di\Di`) and resolves it. Reporter's own source
-imports no framework class: the smoke test `tests/Smoke/ExampleConsumersTest.php` asserts that both
-artifacts match and that the plain-PHP run loads no Phalcon class at all.
+the same service in a Phalcon v6 container (`Phalcon\Di\Di`) and resolves it; `examples/laravel/export.php`
+binds it in Laravel's container (`Illuminate\Container\Container`) the way a service provider would.
+Reporter's own source imports no framework class: the smoke test `tests/Smoke/ExampleConsumersTest.php`
+asserts that all three artifacts match and that the plain-PHP run loads neither framework.
 
 ## Phase 2: streaming from a database cursor
 
@@ -54,3 +57,17 @@ styles and logo. Measured on this machine: 5 rows each, 4,641 bytes as XLSX, 2,9
 
 The limits of both spreadsheet paths, and the command that measured them, are in
 `docs/spreadsheet-limits.md`.
+
+## Phase 4: the finished PDF reports
+
+```bash
+tools/fixtures-db reset
+tools/gotenberg up
+mkdir -p build/examples
+php examples/pdf/export.php build/examples
+```
+
+It writes `clinic-outpatient.pdf` and `school-term.pdf`: the clinic's monthly outpatient report and
+the school's end-of-term report, each with a full-bleed cover, a page of figures and a table that
+repeats its heading on every page. Set `REPORTER_PREPARED_AT` to a fixed timestamp to reproduce the
+approved documents exactly.

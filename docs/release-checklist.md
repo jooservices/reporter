@@ -81,3 +81,20 @@ reviewed SQL oracle of each database, not with a value typed into a test.
 - [ ] `docs/traceability.md` covers every business requirement
 - [ ] `CHANGELOG.md` names the version, the date and what changed
 - [ ] the version in the tag matches the one the documentation installs
+
+## 7. What CI runs, and where
+
+| Workflow | When | What it proves |
+|---|---|---|
+| `ci.yml` | every push and pull request on `develop` and `main` | package metadata, static analysis, traceability; the whole gate chain in a container on both promised runtimes; secrets and SAST; dependency advisories; a clean consumer install |
+| `workflow-audit.yml` | changes to the automation, weekly | actionlint, shellcheck, hadolint and zizmor on the automation itself |
+| `codeql.yml` | every push and pull request, weekly | CodeQL on the GitHub Actions this repository runs |
+| `scorecard.yml` | pushes to `develop`, weekly | the OpenSSF supply-chain checks |
+| `commitlint.yml`, `semantic-pr.yml` | every pull request | each commit and the title carry a type, a scope and the ticket |
+| `link-check.yml` | documentation changes, weekly | every link in the documentation resolves |
+| `release.yml` | a pushed `v*.*.*` tag | the tag is on a release branch, both runtimes pass, the clean consumer installs, the changelog names the version |
+| `pr-labeler.yml`, `stale.yml` | pull requests, daily | the review list stays readable |
+
+The gate chain in CI is the repository's own tooling (`tools/matrix`, `tools/scan`,
+`tools/clean-consumer-smoke`), so a green run means exactly what a green `make verify` means on a
+developer's machine.

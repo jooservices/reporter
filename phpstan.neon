@@ -6,4 +6,10 @@ parameters:
     paths:
         - src
         - tests
+        - examples/shared
+    # The example entry scripts are read for their symbols but not analysed: a framework container
+    # returns mixed by design, and the scripts are documentation of how to wire the service, not
+    # code this package ships.
+    scanDirectories:
+        - examples
     treatPhpDocTypesAsCertain: false

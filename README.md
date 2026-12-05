@@ -10,8 +10,20 @@ artifact result with diagnostics.
 
 ## Status
 
-Phase P1 of four is in progress (Jira project `JRPT`). Formats, engines and templates land phase by
-phase; each phase ends in a runnable example that produces a real artifact.
+All four phases are complete (Jira project `JRPT`): CSV, JSONL, XLSX, ODS and PDF, with streaming row
+sources, designed workbook templates, selectable PDF engines and the two finished reference reports.
+Release 1.0.0 is prepared through [docs/release-checklist.md](docs/release-checklist.md).
+
+## Install
+
+```bash
+composer require jooservices/reporter
+```
+
+The package itself requires no engine. Install only what the formats you use need: `openspout/openspout`
+for streaming XLSX and ODS, `phpoffice/phpspreadsheet` for a designed workbook, `dompdf/dompdf` for an
+in-process PDF, and any PSR-18 client for the Gotenberg renderer. An engine that is not installed is
+refused with a typed failure, never a fatal error.
 
 ## Documentation
 
@@ -22,14 +34,16 @@ JOOS under `Project — Reporter`. The public API contract is published alongsid
 
 ```bash
 composer install
-mkdir -p build/examples/plain build/examples/phalcon
+mkdir -p build/examples/plain build/examples/phalcon build/examples/laravel
 php examples/plain-php/export.php build/examples/plain
 php examples/phalcon/export.php build/examples/phalcon
-diff build/examples/plain/department-headcount.csv build/examples/phalcon/department-headcount.csv
+php examples/laravel/export.php build/examples/laravel
+diff build/examples/plain/department-headcount.csv build/examples/laravel/department-headcount.csv
 ```
 
-Both consumers export the same report and publish the same bytes; `examples/README.md` explains what
-each command prints.
+The plain, Phalcon and Laravel consumers export the same report and publish the same bytes;
+`examples/README.md` explains what each command prints. The finished PDF reports are
+`php examples/pdf/export.php build/examples`, with the reference database and the renderer running.
 
 ## Development
 
@@ -48,4 +62,10 @@ Both promised runtimes are proved in containers:
 ```bash
 tools/matrix php85   # suites, coverage gate, mutation testing, audit on PHP 8.5.13
 tools/matrix php86   # suites and audit on PHP 8.6 (pcov 1.0.12 does not build there yet)
+```
+
+The security and workflow scanners run from the same pinned images locally and in CI:
+
+```bash
+tools/scan            # gitleaks, semgrep, actionlint, shellcheck, hadolint
 ```

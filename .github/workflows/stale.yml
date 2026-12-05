@@ -1,0 +1,33 @@
+# Nothing is left open without an answer: an issue or a pull request with no activity is asked
+# about, and closed if it stays silent.
+name: Stale
+
+on:
+  schedule:
+    - cron: '13 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stale:
+    name: Mark and close stale items
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Run the stale check
+        uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
+        with:
+          days-before-stale: 45
+          days-before-close: 14
+          stale-issue-message: >
+            This issue has had no activity for 45 days. Comment to keep it open; it closes in 14 days.
+          stale-pr-message: >
+            This pull request has had no activity for 45 days. Comment to keep it open; it closes in
+            14 days.
+          exempt-issue-labels: 'pinned,security'
+          exempt-pr-labels: 'pinned,security'

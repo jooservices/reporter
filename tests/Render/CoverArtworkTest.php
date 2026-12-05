@@ -47,7 +47,7 @@ final class CoverArtworkTest extends TestCase
     #[DataProvider('reports')]
     public function testTheCoverMatchesTheApprovedSnapshot(string $report): void
     {
-        $rendered = Raster::reduce($this->page($report));
+        $rendered = $this->reducedPage($report);
         $approved = Raster::load(CoverSnapshots::approvedPath($report));
         $difference = Raster::difference($rendered, $approved);
 
@@ -59,7 +59,7 @@ final class CoverArtworkTest extends TestCase
 
         // The comparison is only worth something if it can see a change: a softened copy of the same
         // page must fail the same tolerance.
-        $softened = Raster::reduce($this->page($report));
+        $softened = $rendered;
         imagefilter($softened, IMG_FILTER_GAUSSIAN_BLUR);
 
         self::assertGreaterThan(
@@ -76,6 +76,7 @@ final class CoverArtworkTest extends TestCase
         $width = imagesx($page);
         $height = imagesy($page);
         $ink = Raster::inkBox($page, 0, 0, $width, $height);
+        unset($page);
 
         self::assertSame(0, $ink['left'], $report . ': a white margin on the left, the art is not full bleed');
         self::assertSame(0, $ink['top'], $report . ': a white margin at the top');
@@ -91,10 +92,12 @@ final class CoverArtworkTest extends TestCase
         $height = imagesy($page);
         $measured = Raster::sharpness($page, 0, 0, $width, $height);
 
-        $blurred = $this->copy($page);
-        imagefilter($blurred, IMG_FILTER_GAUSSIAN_BLUR);
-        imagefilter($blurred, IMG_FILTER_GAUSSIAN_BLUR);
-        $softened = Raster::sharpness($blurred, 0, 0, $width, $height);
+        // The same page, softened: measuring it proves the measure can tell the two apart. It is the
+        // page itself, blurred in place, so only one 300 dpi image is ever held in memory.
+        imagefilter($page, IMG_FILTER_GAUSSIAN_BLUR);
+        imagefilter($page, IMG_FILTER_GAUSSIAN_BLUR);
+        $softened = Raster::sharpness($page, 0, 0, $width, $height);
+        unset($page);
 
         self::assertGreaterThan(
             $softened * 1.5,
@@ -186,11 +189,16 @@ final class CoverArtworkTest extends TestCase
         return self::$pages[$report];
     }
 
-    private function copy(GdImage $image): GdImage
+    /**
+     * The page reduced to the size the approved snapshot carries. The full-resolution image is about
+     * 35 MB, so the only reference to it is dropped as soon as it has been reduced.
+     */
+    private function reducedPage(string $report): GdImage
     {
-        $copy = imagecreatetruecolor(imagesx($image), imagesy($image));
-        imagecopy($copy, $image, 0, 0, 0, 0, imagesx($image), imagesy($image));
+        $page = $this->page($report);
+        $reduced = Raster::reduce($page);
+        unset($page);
 
-        return $copy;
+        return $reduced;
     }
 }

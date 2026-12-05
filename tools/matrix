@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Runs the gate chain on every promised runtime, in its own container, as the invoking user.
+# Runs the gate chain on every promised runtime, in its own container, as the invoking user. The
+# image is rebuilt when its definition changed, so a runtime never runs with yesterday's extensions.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 REPORTER_UID="$(id -u)" REPORTER_GID="$(id -g)" \
-    docker compose -f docker/compose.yaml run --rm "${1:-php85}"
+    docker compose -f docker/compose.yaml run --build --rm "${1:-php85}"
