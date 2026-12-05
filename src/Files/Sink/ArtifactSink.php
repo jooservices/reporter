@@ -19,5 +19,11 @@ interface ArtifactSink
 
     public function finish(int $bytes, string $contentType): FileResult;
 
+    /**
+     * Publishes a file another step rendered whole, such as a workbook or a PDF, and takes over its
+     * temporary copy.
+     */
+    public function publishStaged(string $stagedPath, string $contentType): FileResult;
+
     public function discard(): void;
 }

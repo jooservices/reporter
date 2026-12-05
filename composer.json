@@ -26,7 +26,9 @@
     },
     "require-dev": {
         "infection/infection": "^0.35",
+        "openspout/openspout": "^5.15",
         "phalcon/phalcon": "^6.0",
+        "phpoffice/phpspreadsheet": "^5.12",
         "phpstan/phpstan": "^2.0",
         "phpunit/phpunit": "^13.0",
         "squizlabs/php_codesniffer": "^4.0"
@@ -34,7 +36,7 @@
     "suggest": {
         "psr/log": "Enables LoggerObserver for PSR-3 diagnostics logging",
         "openspout/openspout": "Enables the streaming XLSX and ODS exporters",
-        "phpoffice/phpspreadsheet": "Enables the template-based XLSX exporter",
+        "phpoffice/phpspreadsheet": "Enables the template-based XLSX exporter and reads workbooks back in tests",
         "psr/http-client": "Required by the Gotenberg PDF engine adapter, supplied by the consumer",
         "dompdf/dompdf": "Enables the PHP-only PDF engine adapter"
     },

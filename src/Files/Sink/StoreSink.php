@@ -30,6 +30,13 @@ final readonly class StoreSink implements ArtifactSink
         return $this->store->commit($this->key, $bytes, $contentType);
     }
 
+    public function publishStaged(string $stagedPath, string $contentType): FileResult
+    {
+        $result = $this->store->publish($this->key, $stagedPath);
+
+        return new FileResult($result->uri, $result->bytes, $contentType, $result->checksum);
+    }
+
     public function discard(): void
     {
         $this->store->discard($this->key);
