@@ -1,0 +1,29 @@
+# The runtimes the package promises. Reporter's core needs only what the official image ships
+# (json, mbstring), plus Composer. Coverage is installed where the coverage driver builds: pcov
+# 1.0.12 does not compile on PHP 8.6, so the 8.6 container runs the suites and the 8.5 container
+# runs the suites, the coverage gate and mutation testing.
+ARG PHP_IMAGE=php:8.6-cli
+ARG WITH_PCOV=0
+FROM ${PHP_IMAGE}
+
+COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+
+ARG WITH_PCOV
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends git unzip; \
+    apt-get clean; \
+    rm -rf /var/lib/apt/lists/*; \
+    install-php-extensions mbstring; \
+    if [ "${WITH_PCOV}" = "1" ]; then \
+        install-php-extensions pcov; \
+        echo 'pcov.enabled=0' > /usr/local/etc/php/conf.d/zz-pcov.ini; \
+    fi
+
+RUN git config --global --add safe.directory /package
+
+ENV COMPOSER_ALLOW_SUPERUSER=1 \
+    COMPOSER_CACHE_DIR=/tmp/composer-cache
+
+WORKDIR /package

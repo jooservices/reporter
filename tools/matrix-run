@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# The chain a promised runtime must pass. Dependencies install into a runtime-specific directory so
+# a container never overwrites the host's vendor tree. Coverage and mutation run only where the
+# coverage driver exists: pcov 1.0.12 does not compile on PHP 8.6, so that runtime proves the code
+# runs and PHP 8.5.13 carries the coverage and mutation gates.
+set -euo pipefail
+
+php -v | head -1
+version="$(php -r 'echo PHP_MAJOR_VERSION . PHP_MINOR_VERSION;')"
+export COMPOSER_VENDOR_DIR="build/vendor-php${version}"
+
+composer validate --strict
+composer install --no-interaction --prefer-dist --no-progress
+tools/check-traceability
+"${COMPOSER_VENDOR_DIR}/bin/phpunit"
+
+if php -m | grep -qi '^pcov$'; then
+    php -d pcov.enabled=1 "${COMPOSER_VENDOR_DIR}/bin/phpunit" \
+        --coverage-cobertura "build/cobertura-php${version}.xml"
+    php tools/check-coverage.php "build/cobertura-php${version}.xml" 100
+    php -d memory_limit=2G "${COMPOSER_VENDOR_DIR}/bin/infection" \
+        --threads=max --no-progress --no-interaction \
+        --initial-tests-php-options="-d pcov.enabled=1"
+else
+    echo "no coverage driver on this runtime: the suites ran, the coverage and mutation gates did not"
+fi
+
+composer audit
+
+echo "MATRIX OK on $(php -r 'echo PHP_VERSION;')"

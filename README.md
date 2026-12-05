@@ -39,4 +39,13 @@ make precheck      # composer validate, syntax, PHPStan, PHPCS, unit tests
 make verify        # the same plus coverage with branch coverage
 ```
 
-Branch coverage requires Xdebug; the coverage targets enable it per run through `XDEBUG_MODE=coverage`.
+`make verify` gates 100 percent line coverage per file and 100 percent mutation score; Xdebug's branch
+percentage is not a gate, because it counts an exception edge for every function call that no test can
+reach.
+
+Both promised runtimes are proved in containers:
+
+```bash
+tools/matrix php85   # suites, coverage gate, mutation testing, audit on PHP 8.5.13
+tools/matrix php86   # suites and audit on PHP 8.6 (pcov 1.0.12 does not build there yet)
+```
