@@ -49,7 +49,7 @@ final readonly class Planner
 
         $this->refuseUnknownFormatters($plan);
 
-        return new PlannedExport($plan, $exporter);
+        return new PlannedExport($plan->selecting($request->templateId, $request->engineId), $exporter);
     }
 
     public function defaultTimezone(): DateTimeZone

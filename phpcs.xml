@@ -4,6 +4,9 @@
     <rule ref="PSR12"/>
     <file>src</file>
     <file>tests</file>
+    <!-- The PDF templates are views: HTML with inline loops, which PSR-12's brace rules are not
+         written for. Their PHP is still syntax-checked and analysed by PHPStan. -->
+    <exclude-pattern>tests/Fixtures/pdf/*</exclude-pattern>
     <arg name="colors"/>
     <arg value="p"/>
 </ruleset>

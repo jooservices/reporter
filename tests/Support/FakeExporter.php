@@ -36,6 +36,8 @@ final class FakeExporter implements Exporter
         private readonly array $capabilities = [Capability::Streaming],
         private readonly ?Throwable $failure = null,
         private readonly int $sanitizedCells = 0,
+        private readonly ?string $engineId = null,
+        private readonly ?bool $engineIsRemote = null,
     ) {
     }
 
@@ -84,6 +86,8 @@ final class FakeExporter implements Exporter
             new FileResult($target->describe(), $written * 16, 'application/x-fake'),
             new RowCounts(read: $written, accepted: $written, written: $written),
             $this->sanitizedCells,
+            $this->engineId,
+            $this->engineIsRemote,
         );
     }
 }

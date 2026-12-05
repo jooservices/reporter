@@ -42,6 +42,31 @@ final class ReportPlanTest extends TestCase
         );
     }
 
+    public function testRecordsTheTemplateAndEngineTheRequestAskedForWithoutLosingItsMetadata(): void
+    {
+        $plan = new ReportPlan(
+            'invoices',
+            [new Column('a', 'A')],
+            new ArrayRowSourceFactory([]),
+            new DateTimeZone('UTC'),
+            ['period' => '2026-11'],
+        );
+
+        $selected = $plan->selecting('branded', 'chromium');
+
+        self::assertNotSame($plan, $selected, 'the plan is immutable, so a copy is returned');
+        self::assertSame(
+            ['period' => '2026-11', 'template' => 'branded', 'engine' => 'chromium'],
+            $selected->metadata,
+        );
+        self::assertSame(['period' => '2026-11'], $plan->metadata, 'the original is untouched');
+        self::assertSame($plan, $plan->selecting(null, null), 'nothing to record, nothing copied');
+        self::assertSame(
+            ['period' => '2026-11', 'template' => 'branded'],
+            $plan->selecting('branded', null)->metadata,
+        );
+    }
+
     public function testRefusesAPlanWithoutAReportId(): void
     {
         $this->expectException(ConfigurationException::class);

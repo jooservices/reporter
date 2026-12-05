@@ -51,6 +51,29 @@ final readonly class ReportPlan
     }
 
     /**
+     * The same plan with the template and engine the request asked for recorded in its metadata, so
+     * an exporter that needs them reads them from the plan and never from the request.
+     */
+    public function selecting(?string $templateId, ?string $engineId): self
+    {
+        $metadata = $this->metadata;
+
+        if ($templateId !== null) {
+            $metadata['template'] = $templateId;
+        }
+
+        if ($engineId !== null) {
+            $metadata['engine'] = $engineId;
+        }
+
+        if ($metadata === $this->metadata) {
+            return $this;
+        }
+
+        return new self($this->reportId, $this->columns, $this->rowSource, $this->timezone, $metadata);
+    }
+
+    /**
      * @return list<string>
      */
     public function headers(): array

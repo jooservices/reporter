@@ -86,6 +86,30 @@ final class ReportServiceTest extends TestCase
         self::assertSame('chromium', $result->diagnostics->engineId);
     }
 
+    public function testReportsTheEngineThatRenderedRatherThanTheOneThatWasAsked(): void
+    {
+        $exporter = new FakeExporter(
+            Format::PDF,
+            [Capability::RemoteEngine],
+            engineId: 'dompdf',
+            engineIsRemote: false,
+        );
+        $service = $this->service($exporter, new RecordingObserver());
+
+        $result = $service->export(
+            new ExportRequest(
+                'invoice-totals',
+                ReportInput::ofRows($this->rows),
+                Format::PDF,
+                engineId: 'chromium',
+            ),
+            new FileTarget('/tmp/invoices.pdf'),
+        );
+
+        self::assertSame('dompdf', $result->diagnostics->engineId, 'what rendered, not what was asked');
+        self::assertFalse($result->diagnostics->engineIsRemote, 'and whether that engine was remote');
+    }
+
     public function testReportsAPlanningRefusalToTheObserverAndRethrowsIt(): void
     {
         $observer = new RecordingObserver();

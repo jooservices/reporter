@@ -12,10 +12,17 @@ use JOOservices\Reporter\Files\FileResult;
  */
 final readonly class ExportOutcome
 {
+    /**
+     * @param string|null $engineId the engine that produced the artifact, when a format selects one
+     * @param bool|null $engineIsRemote whether that engine ran outside this process, which decides
+     *                                  whether the PHP memory figure describes the rendering at all
+     */
     public function __construct(
         public FileResult $file,
         public RowCounts $rows,
         public int $sanitizedCells = 0,
+        public ?string $engineId = null,
+        public ?bool $engineIsRemote = null,
     ) {
     }
 }

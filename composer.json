@@ -25,6 +25,7 @@
         "ext-mbstring": "*"
     },
     "require-dev": {
+        "dompdf/dompdf": "^3.1",
         "infection/infection": "^0.35",
         "nyholm/psr7": "^1.8",
         "openspout/openspout": "^5.15",
