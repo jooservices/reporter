@@ -54,5 +54,22 @@ services:
       timeout: 3s
       retries: 30
 
+  # The renderer the high-fidelity PDF path uses. Pinned by digest because a golden PDF depends on
+  # the Chromium build inside it, and given the fonts the report templates declare.
+  renderer:
+    build:
+      context: .
+      dockerfile: Dockerfile.renderer
+    image: jooservices-reporter-renderer
+    environment:
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "127.0.0.1:13000:3000"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:3000/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
 volumes:
   composer-cache:

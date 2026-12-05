@@ -26,12 +26,15 @@
     },
     "require-dev": {
         "infection/infection": "^0.35",
+        "nyholm/psr7": "^1.8",
         "openspout/openspout": "^5.15",
         "phalcon/phalcon": "^6.0",
         "phpoffice/phpspreadsheet": "^5.12",
         "phpstan/phpstan": "^2.0",
         "phpunit/phpunit": "^13.0",
-        "squizlabs/php_codesniffer": "^4.0"
+        "psr/http-client": "^1.0",
+        "squizlabs/php_codesniffer": "^4.0",
+        "symfony/http-client": "^7.4"
     },
     "suggest": {
         "psr/log": "Enables LoggerObserver for PSR-3 diagnostics logging",

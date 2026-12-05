@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace JOOservices\Reporter\Tests\Integration;
 
 use JOOservices\Reporter\Tests\Fixtures\Golden\GoldenReport;
+use JOOservices\Reporter\Tests\Support\Languages;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -39,25 +40,52 @@ final class GoldenSpreadsheetTest extends TestCase
             JSON_THROW_ON_ERROR,
         );
 
+        $languages = Languages::rows();
+        $edge = count($languages) + 2;
+
         foreach (['xlsx', 'ods'] as $format) {
             self::assertArrayHasKey($format, $golden);
             $cells = $golden[$format];
 
             self::assertSame('Khoa', $cells['A1']['value'], $format . ': the header is the declared one');
-            self::assertSame(412, $cells['B2']['value'], $format . ': a count is a number');
-            self::assertSame('n', $cells['B2']['type'], $format . ': and the reader sees a number');
-            self::assertSame('184500.00', $cells['C2']['value'], $format . ': a decimal keeps its digits');
-            self::assertSame('2026-11-30', $cells['D2']['value'], $format . ': the local date, not the UTC one');
-            self::assertSame('2026-12-01', $cells['D3']['value'], $format . ': the day after the boundary');
-            self::assertTrue($cells['E2']['value'], $format . ': a boolean is a boolean');
-            self::assertNull($cells['C3']['value'], $format . ': an empty value stays empty');
+
+            $row = 2;
+
+            foreach ($languages as $tag => $expected) {
+                self::assertSame(
+                    $expected['department'],
+                    $cells['A' . $row]['value'],
+                    $format . ': ' . $tag . ' lost its label',
+                );
+                self::assertSame($expected['visits'], $cells['B' . $row]['value'], $format . ': ' . $tag);
+                self::assertSame('n', $cells['B' . $row]['type'], $format . ': ' . $tag . ' is a number');
+                self::assertSame($expected['revenue'], $cells['C' . $row]['value'], $format . ': ' . $tag);
+                self::assertSame(
+                    '2026-11-30',
+                    $cells['D' . $row]['value'],
+                    $format . ': the local date, not the UTC one',
+                );
+                self::assertTrue($cells['E' . $row]['value'], $format . ': a boolean is a boolean');
+                ++$row;
+            }
+
+            self::assertNull($cells['C' . $edge]['value'], $format . ': an empty amount stays empty');
+            self::assertSame(
+                '2026-12-01',
+                $cells['D' . $edge]['value'],
+                $format . ': the day after the local boundary',
+            );
             self::assertSame(
                 "'=SUM(A1:A2)",
-                $cells['A4']['value'],
+                $cells['A' . ($edge + 1)]['value'],
                 $format . ': a formula-looking value is text, not a formula',
             );
-            self::assertSame(-7, $cells['B4']['value'], $format . ': a negative number survives');
-            self::assertSame('0.05', $cells['C4']['value'], $format . ': a small decimal is not rounded away');
+            self::assertSame(-7, $cells['B' . ($edge + 1)]['value'], $format . ': a negative number survives');
+            self::assertSame(
+                '0.05',
+                $cells['C' . ($edge + 1)]['value'],
+                $format . ': a small decimal is not rounded away',
+            );
         }
     }
 }

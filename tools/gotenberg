@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# The PDF renderer the high-fidelity path uses. It is a service, not a library: this script is the
+# only place that starts, stops, checks and describes it.
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+url="${REPORTER_RENDERER_URL:-http://127.0.0.1:13000}"
+
+case "${1:-up}" in
+    up)
+        docker compose -f docker/compose.yaml up -d --wait renderer
+        ;;
+    down)
+        docker compose -f docker/compose.yaml down renderer
+        ;;
+    health)
+        curl --fail --silent --show-error "${url}/health"
+        echo
+        ;;
+    info)
+        printf 'url: %s\n' "${url}"
+        printf 'image digest: %s\n' \
+            "$(docker image inspect gotenberg/gotenberg:8 --format '{{index .RepoDigests 0}}')"
+        printf 'version: %s\n' "$(curl --fail --silent "${url}/version")"
+        printf 'fonts: %s\n' \
+            "$(docker compose -f docker/compose.yaml exec -T renderer fc-list : family \
+                | tr ',' '\n' | sort -u | tr '\n' ' ' | cut -c1-400)"
+        ;;
+    *)
+        echo "usage: tools/gotenberg [up|down|health|info]" >&2
+        exit 64
+        ;;
+esac

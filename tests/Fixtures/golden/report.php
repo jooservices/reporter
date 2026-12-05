@@ -17,6 +17,7 @@ use JOOservices\Reporter\Report\Column;
 use JOOservices\Reporter\Report\ColumnType;
 use JOOservices\Reporter\Report\ReportPlan;
 use JOOservices\Reporter\Report\Source\ArrayRowSourceFactory;
+use JOOservices\Reporter\Tests\Support\Languages;
 use JOOservices\Reporter\Target\FileTarget;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\RichText\RichText;
@@ -68,6 +69,46 @@ final class GoldenReport
         return $recorded;
     }
 
+    /**
+     * One row per script the fixtures cover, plus the three rows that carry the awkward values: a
+     * local-midnight boundary either side of it, an empty amount, a negative count, a small decimal
+     * and a value a spreadsheet would evaluate.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function rows(): array
+    {
+        $rows = [];
+        $boundary = new DateTimeImmutable('2026-11-30T23:30:00+07:00');
+
+        foreach (Languages::rows() as $row) {
+            $rows[] = [
+                'department' => $row['department'],
+                'visits' => $row['visits'],
+                'revenue' => $row['revenue'],
+                'closed_on' => $boundary,
+                'settled' => true,
+            ];
+        }
+
+        $rows[] = [
+            'department' => 'Edge: empty amount',
+            'visits' => 0,
+            'revenue' => null,
+            'closed_on' => new DateTimeImmutable('2026-12-01T00:30:00+07:00'),
+            'settled' => false,
+        ];
+        $rows[] = [
+            'department' => '=SUM(A1:A2)',
+            'visits' => -7,
+            'revenue' => '0.05',
+            'closed_on' => new DateTimeImmutable('2026-11-01T00:00:00+07:00'),
+            'settled' => false,
+        ];
+
+        return $rows;
+    }
+
     public static function plan(): ReportPlan
     {
         return new ReportPlan(
@@ -79,29 +120,7 @@ final class GoldenReport
                 new Column('closed_on', 'Ngày chốt', ColumnType::Date),
                 new Column('settled', 'Quyết toán', ColumnType::Boolean),
             ],
-            new ArrayRowSourceFactory([
-                [
-                    'department' => 'Nội tổng hợp',
-                    'visits' => 412,
-                    'revenue' => '184500.00',
-                    'closed_on' => new DateTimeImmutable('2026-11-30T23:30:00+07:00'),
-                    'settled' => true,
-                ],
-                [
-                    'department' => '北京办公室',
-                    'visits' => 0,
-                    'revenue' => null,
-                    'closed_on' => new DateTimeImmutable('2026-12-01T00:30:00+07:00'),
-                    'settled' => false,
-                ],
-                [
-                    'department' => '=SUM(A1:A2)',
-                    'visits' => -7,
-                    'revenue' => '0.05',
-                    'closed_on' => new DateTimeImmutable('2026-11-01T00:00:00+07:00'),
-                    'settled' => false,
-                ],
-            ]),
+            new ArrayRowSourceFactory(self::rows()),
             new DateTimeZone('Asia/Ho_Chi_Minh'),
             ['period' => '2026-11'],
         );

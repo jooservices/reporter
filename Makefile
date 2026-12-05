@@ -1,8 +1,8 @@
-.PHONY: precheck verify validate lint test test-coverage coverage-check mutation traceability smoke fixtures golden
+.PHONY: precheck verify validate lint test test-coverage coverage-check mutation traceability smoke fixtures golden renderer
 
 precheck: validate lint fixtures test
 
-verify: validate lint traceability golden fixtures test-coverage coverage-check mutation
+verify: validate lint traceability golden fixtures renderer test-coverage coverage-check mutation
 
 validate:
 	composer validate --strict
@@ -37,3 +37,7 @@ smoke:
 # Rebuilds the two reference databases from the repository before the suites that measure them.
 fixtures:
 	tools/fixtures-db reset
+
+# Starts the PDF renderer the high-fidelity path uses, with the fonts the templates declare.
+renderer:
+	tools/gotenberg up

@@ -26,9 +26,9 @@
             "formatted": "Quyết toán"
         },
         "A2": {
-            "value": "Nội tổng hợp",
+            "value": "Outpatient Department",
             "type": "inlineStr",
-            "formatted": "Nội tổng hợp"
+            "formatted": "Outpatient Department"
         },
         "B2": {
             "value": 412,
@@ -51,51 +51,326 @@
             "formatted": "TRUE"
         },
         "A3": {
-            "value": "北京办公室",
+            "value": "Khoa Nội tổng hợp",
             "type": "inlineStr",
-            "formatted": "北京办公室"
+            "formatted": "Khoa Nội tổng hợp"
         },
         "B3": {
+            "value": 318,
+            "type": "n",
+            "formatted": "318"
+        },
+        "C3": {
+            "value": "96250.50",
+            "type": "inlineStr",
+            "formatted": "96250.50"
+        },
+        "D3": {
+            "value": "2026-11-30",
+            "type": "inlineStr",
+            "formatted": "2026-11-30"
+        },
+        "E3": {
+            "value": true,
+            "type": "b",
+            "formatted": "TRUE"
+        },
+        "A4": {
+            "value": "北京门诊部",
+            "type": "inlineStr",
+            "formatted": "北京门诊部"
+        },
+        "B4": {
+            "value": 207,
+            "type": "n",
+            "formatted": "207"
+        },
+        "C4": {
+            "value": "45120.00",
+            "type": "inlineStr",
+            "formatted": "45120.00"
+        },
+        "D4": {
+            "value": "2026-11-30",
+            "type": "inlineStr",
+            "formatted": "2026-11-30"
+        },
+        "E4": {
+            "value": true,
+            "type": "b",
+            "formatted": "TRUE"
+        },
+        "A5": {
+            "value": "臺北門診部",
+            "type": "inlineStr",
+            "formatted": "臺北門診部"
+        },
+        "B5": {
+            "value": 164,
+            "type": "n",
+            "formatted": "164"
+        },
+        "C5": {
+            "value": "38990.25",
+            "type": "inlineStr",
+            "formatted": "38990.25"
+        },
+        "D5": {
+            "value": "2026-11-30",
+            "type": "inlineStr",
+            "formatted": "2026-11-30"
+        },
+        "E5": {
+            "value": true,
+            "type": "b",
+            "formatted": "TRUE"
+        },
+        "A6": {
+            "value": "小児科（東京）",
+            "type": "inlineStr",
+            "formatted": "小児科（東京）"
+        },
+        "B6": {
+            "value": 121,
+            "type": "n",
+            "formatted": "121"
+        },
+        "C6": {
+            "value": "31500.75",
+            "type": "inlineStr",
+            "formatted": "31500.75"
+        },
+        "D6": {
+            "value": "2026-11-30",
+            "type": "inlineStr",
+            "formatted": "2026-11-30"
+        },
+        "E6": {
+            "value": true,
+            "type": "b",
+            "formatted": "TRUE"
+        },
+        "A7": {
+            "value": "소아과 외래",
+            "type": "inlineStr",
+            "formatted": "소아과 외래"
+        },
+        "B7": {
+            "value": 98,
+            "type": "n",
+            "formatted": "98"
+        },
+        "C7": {
+            "value": "21040.00",
+            "type": "inlineStr",
+            "formatted": "21040.00"
+        },
+        "D7": {
+            "value": "2026-11-30",
+            "type": "inlineStr",
+            "formatted": "2026-11-30"
+        },
+        "E7": {
+            "value": true,
+            "type": "b",
+            "formatted": "TRUE"
+        },
+        "A8": {
+            "value": "قسم العيادات الخارجية",
+            "type": "inlineStr",
+            "formatted": "قسم العيادات الخارجية"
+        },
+        "B8": {
+            "value": 76,
+            "type": "n",
+            "formatted": "76"
+        },
+        "C8": {
+            "value": "15800.40",
+            "type": "inlineStr",
+            "formatted": "15800.40"
+        },
+        "D8": {
+            "value": "2026-11-30",
+            "type": "inlineStr",
+            "formatted": "2026-11-30"
+        },
+        "E8": {
+            "value": true,
+            "type": "b",
+            "formatted": "TRUE"
+        },
+        "A9": {
+            "value": "מרפאת חוץ",
+            "type": "inlineStr",
+            "formatted": "מרפאת חוץ"
+        },
+        "B9": {
+            "value": 54,
+            "type": "n",
+            "formatted": "54"
+        },
+        "C9": {
+            "value": "9900.10",
+            "type": "inlineStr",
+            "formatted": "9900.10"
+        },
+        "D9": {
+            "value": "2026-11-30",
+            "type": "inlineStr",
+            "formatted": "2026-11-30"
+        },
+        "E9": {
+            "value": true,
+            "type": "b",
+            "formatted": "TRUE"
+        },
+        "A10": {
+            "value": "แผนกผู้ป่วยนอก",
+            "type": "inlineStr",
+            "formatted": "แผนกผู้ป่วยนอก"
+        },
+        "B10": {
+            "value": 143,
+            "type": "n",
+            "formatted": "143"
+        },
+        "C10": {
+            "value": "27310.60",
+            "type": "inlineStr",
+            "formatted": "27310.60"
+        },
+        "D10": {
+            "value": "2026-11-30",
+            "type": "inlineStr",
+            "formatted": "2026-11-30"
+        },
+        "E10": {
+            "value": true,
+            "type": "b",
+            "formatted": "TRUE"
+        },
+        "A11": {
+            "value": "बाह्य रोगी विभाग",
+            "type": "inlineStr",
+            "formatted": "बाह्य रोगी विभाग"
+        },
+        "B11": {
+            "value": 132,
+            "type": "n",
+            "formatted": "132"
+        },
+        "C11": {
+            "value": "18750.00",
+            "type": "inlineStr",
+            "formatted": "18750.00"
+        },
+        "D11": {
+            "value": "2026-11-30",
+            "type": "inlineStr",
+            "formatted": "2026-11-30"
+        },
+        "E11": {
+            "value": true,
+            "type": "b",
+            "formatted": "TRUE"
+        },
+        "A12": {
+            "value": "Поликлиническое отделение",
+            "type": "inlineStr",
+            "formatted": "Поликлиническое отделение"
+        },
+        "B12": {
+            "value": 89,
+            "type": "n",
+            "formatted": "89"
+        },
+        "C12": {
+            "value": "12450.80",
+            "type": "inlineStr",
+            "formatted": "12450.80"
+        },
+        "D12": {
+            "value": "2026-11-30",
+            "type": "inlineStr",
+            "formatted": "2026-11-30"
+        },
+        "E12": {
+            "value": true,
+            "type": "b",
+            "formatted": "TRUE"
+        },
+        "A13": {
+            "value": "Εξωτερικά Ιατρεία",
+            "type": "inlineStr",
+            "formatted": "Εξωτερικά Ιατρεία"
+        },
+        "B13": {
+            "value": 67,
+            "type": "n",
+            "formatted": "67"
+        },
+        "C13": {
+            "value": "8420.35",
+            "type": "inlineStr",
+            "formatted": "8420.35"
+        },
+        "D13": {
+            "value": "2026-11-30",
+            "type": "inlineStr",
+            "formatted": "2026-11-30"
+        },
+        "E13": {
+            "value": true,
+            "type": "b",
+            "formatted": "TRUE"
+        },
+        "A14": {
+            "value": "Edge: empty amount",
+            "type": "inlineStr",
+            "formatted": "Edge: empty amount"
+        },
+        "B14": {
             "value": 0,
             "type": "n",
             "formatted": "0"
         },
-        "C3": {
+        "C14": {
             "value": null,
             "type": "null",
             "formatted": ""
         },
-        "D3": {
+        "D14": {
             "value": "2026-12-01",
             "type": "inlineStr",
             "formatted": "2026-12-01"
         },
-        "E3": {
+        "E14": {
             "value": false,
             "type": "b",
             "formatted": "FALSE"
         },
-        "A4": {
+        "A15": {
             "value": "'=SUM(A1:A2)",
             "type": "inlineStr",
             "formatted": "'=SUM(A1:A2)"
         },
-        "B4": {
+        "B15": {
             "value": -7,
             "type": "n",
             "formatted": "-7"
         },
-        "C4": {
+        "C15": {
             "value": "0.05",
             "type": "inlineStr",
             "formatted": "0.05"
         },
-        "D4": {
+        "D15": {
             "value": "2026-11-01",
             "type": "inlineStr",
             "formatted": "2026-11-01"
         },
-        "E4": {
+        "E15": {
             "value": false,
             "type": "b",
             "formatted": "FALSE"
@@ -128,9 +403,9 @@
             "formatted": "Quyết toán"
         },
         "A2": {
-            "value": "Nội tổng hợp",
+            "value": "Outpatient Department",
             "type": "s",
-            "formatted": "Nội tổng hợp"
+            "formatted": "Outpatient Department"
         },
         "B2": {
             "value": 412,
@@ -153,51 +428,326 @@
             "formatted": "TRUE"
         },
         "A3": {
-            "value": "北京办公室",
+            "value": "Khoa Nội tổng hợp",
             "type": "s",
-            "formatted": "北京办公室"
+            "formatted": "Khoa Nội tổng hợp"
         },
         "B3": {
+            "value": 318,
+            "type": "n",
+            "formatted": "318"
+        },
+        "C3": {
+            "value": "96250.50",
+            "type": "s",
+            "formatted": "96250.50"
+        },
+        "D3": {
+            "value": "2026-11-30",
+            "type": "s",
+            "formatted": "2026-11-30"
+        },
+        "E3": {
+            "value": true,
+            "type": "b",
+            "formatted": "TRUE"
+        },
+        "A4": {
+            "value": "北京门诊部",
+            "type": "s",
+            "formatted": "北京门诊部"
+        },
+        "B4": {
+            "value": 207,
+            "type": "n",
+            "formatted": "207"
+        },
+        "C4": {
+            "value": "45120.00",
+            "type": "s",
+            "formatted": "45120.00"
+        },
+        "D4": {
+            "value": "2026-11-30",
+            "type": "s",
+            "formatted": "2026-11-30"
+        },
+        "E4": {
+            "value": true,
+            "type": "b",
+            "formatted": "TRUE"
+        },
+        "A5": {
+            "value": "臺北門診部",
+            "type": "s",
+            "formatted": "臺北門診部"
+        },
+        "B5": {
+            "value": 164,
+            "type": "n",
+            "formatted": "164"
+        },
+        "C5": {
+            "value": "38990.25",
+            "type": "s",
+            "formatted": "38990.25"
+        },
+        "D5": {
+            "value": "2026-11-30",
+            "type": "s",
+            "formatted": "2026-11-30"
+        },
+        "E5": {
+            "value": true,
+            "type": "b",
+            "formatted": "TRUE"
+        },
+        "A6": {
+            "value": "小児科（東京）",
+            "type": "s",
+            "formatted": "小児科（東京）"
+        },
+        "B6": {
+            "value": 121,
+            "type": "n",
+            "formatted": "121"
+        },
+        "C6": {
+            "value": "31500.75",
+            "type": "s",
+            "formatted": "31500.75"
+        },
+        "D6": {
+            "value": "2026-11-30",
+            "type": "s",
+            "formatted": "2026-11-30"
+        },
+        "E6": {
+            "value": true,
+            "type": "b",
+            "formatted": "TRUE"
+        },
+        "A7": {
+            "value": "소아과 외래",
+            "type": "s",
+            "formatted": "소아과 외래"
+        },
+        "B7": {
+            "value": 98,
+            "type": "n",
+            "formatted": "98"
+        },
+        "C7": {
+            "value": "21040.00",
+            "type": "s",
+            "formatted": "21040.00"
+        },
+        "D7": {
+            "value": "2026-11-30",
+            "type": "s",
+            "formatted": "2026-11-30"
+        },
+        "E7": {
+            "value": true,
+            "type": "b",
+            "formatted": "TRUE"
+        },
+        "A8": {
+            "value": "قسم العيادات الخارجية",
+            "type": "s",
+            "formatted": "قسم العيادات الخارجية"
+        },
+        "B8": {
+            "value": 76,
+            "type": "n",
+            "formatted": "76"
+        },
+        "C8": {
+            "value": "15800.40",
+            "type": "s",
+            "formatted": "15800.40"
+        },
+        "D8": {
+            "value": "2026-11-30",
+            "type": "s",
+            "formatted": "2026-11-30"
+        },
+        "E8": {
+            "value": true,
+            "type": "b",
+            "formatted": "TRUE"
+        },
+        "A9": {
+            "value": "מרפאת חוץ",
+            "type": "s",
+            "formatted": "מרפאת חוץ"
+        },
+        "B9": {
+            "value": 54,
+            "type": "n",
+            "formatted": "54"
+        },
+        "C9": {
+            "value": "9900.10",
+            "type": "s",
+            "formatted": "9900.10"
+        },
+        "D9": {
+            "value": "2026-11-30",
+            "type": "s",
+            "formatted": "2026-11-30"
+        },
+        "E9": {
+            "value": true,
+            "type": "b",
+            "formatted": "TRUE"
+        },
+        "A10": {
+            "value": "แผนกผู้ป่วยนอก",
+            "type": "s",
+            "formatted": "แผนกผู้ป่วยนอก"
+        },
+        "B10": {
+            "value": 143,
+            "type": "n",
+            "formatted": "143"
+        },
+        "C10": {
+            "value": "27310.60",
+            "type": "s",
+            "formatted": "27310.60"
+        },
+        "D10": {
+            "value": "2026-11-30",
+            "type": "s",
+            "formatted": "2026-11-30"
+        },
+        "E10": {
+            "value": true,
+            "type": "b",
+            "formatted": "TRUE"
+        },
+        "A11": {
+            "value": "बाह्य रोगी विभाग",
+            "type": "s",
+            "formatted": "बाह्य रोगी विभाग"
+        },
+        "B11": {
+            "value": 132,
+            "type": "n",
+            "formatted": "132"
+        },
+        "C11": {
+            "value": "18750.00",
+            "type": "s",
+            "formatted": "18750.00"
+        },
+        "D11": {
+            "value": "2026-11-30",
+            "type": "s",
+            "formatted": "2026-11-30"
+        },
+        "E11": {
+            "value": true,
+            "type": "b",
+            "formatted": "TRUE"
+        },
+        "A12": {
+            "value": "Поликлиническое отделение",
+            "type": "s",
+            "formatted": "Поликлиническое отделение"
+        },
+        "B12": {
+            "value": 89,
+            "type": "n",
+            "formatted": "89"
+        },
+        "C12": {
+            "value": "12450.80",
+            "type": "s",
+            "formatted": "12450.80"
+        },
+        "D12": {
+            "value": "2026-11-30",
+            "type": "s",
+            "formatted": "2026-11-30"
+        },
+        "E12": {
+            "value": true,
+            "type": "b",
+            "formatted": "TRUE"
+        },
+        "A13": {
+            "value": "Εξωτερικά Ιατρεία",
+            "type": "s",
+            "formatted": "Εξωτερικά Ιατρεία"
+        },
+        "B13": {
+            "value": 67,
+            "type": "n",
+            "formatted": "67"
+        },
+        "C13": {
+            "value": "8420.35",
+            "type": "s",
+            "formatted": "8420.35"
+        },
+        "D13": {
+            "value": "2026-11-30",
+            "type": "s",
+            "formatted": "2026-11-30"
+        },
+        "E13": {
+            "value": true,
+            "type": "b",
+            "formatted": "TRUE"
+        },
+        "A14": {
+            "value": "Edge: empty amount",
+            "type": "s",
+            "formatted": "Edge: empty amount"
+        },
+        "B14": {
             "value": 0,
             "type": "n",
             "formatted": "0"
         },
-        "C3": {
+        "C14": {
             "value": null,
             "type": "null",
             "formatted": ""
         },
-        "D3": {
+        "D14": {
             "value": "2026-12-01",
             "type": "s",
             "formatted": "2026-12-01"
         },
-        "E3": {
+        "E14": {
             "value": false,
             "type": "b",
             "formatted": "FALSE"
         },
-        "A4": {
+        "A15": {
             "value": "'=SUM(A1:A2)",
             "type": "s",
             "formatted": "'=SUM(A1:A2)"
         },
-        "B4": {
+        "B15": {
             "value": -7,
             "type": "n",
             "formatted": "-7"
         },
-        "C4": {
+        "C15": {
             "value": "0.05",
             "type": "s",
             "formatted": "0.05"
         },
-        "D4": {
+        "D15": {
             "value": "2026-11-01",
             "type": "s",
             "formatted": "2026-11-01"
         },
-        "E4": {
+        "E15": {
             "value": false,
             "type": "b",
             "formatted": "FALSE"
