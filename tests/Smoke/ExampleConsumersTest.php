@@ -81,7 +81,12 @@ final class ExampleConsumersTest extends TestCase
 
     public function testThePlainConsumerLoadsNoFrameworkClass(): void
     {
-        $script = 'require "vendor/autoload.php";'
+        // The autoloader of the project under test, which in a runtime matrix container is not the
+        // directory a consumer's project would have.
+        $autoload = getenv('REPORTER_AUTOLOAD');
+        $autoload = is_string($autoload) && $autoload !== '' ? $autoload : 'vendor/autoload.php';
+
+        $script = 'require ' . var_export($autoload, true) . ';'
             . 'require "examples/shared/DepartmentHeadcountReport.php";'
             . '$loaded = array_filter(get_declared_classes(), static fn (string $c): bool'
             . ' => str_starts_with($c, "Phalcon\\\\") || str_starts_with($c, "Illuminate\\\\"));'
