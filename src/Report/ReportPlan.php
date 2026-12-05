@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace JOOservices\Reporter\Report;
+
+use DateTimeZone;
+use JOOservices\Reporter\Exception\ConfigurationException;
+use JOOservices\Reporter\Exception\MappingException;
+
+/**
+ * One validated, immutable export: its columns, its metadata, the timezone every moment is rendered
+ * in, and the factory that opens its rows. Nothing here changes while the export runs.
+ */
+final readonly class ReportPlan
+{
+    /** @var non-empty-list<Column> */
+    public array $columns;
+
+    /**
+     * @param list<Column> $columns
+     * @param array<string, scalar|null> $metadata
+     */
+    public function __construct(
+        public string $reportId,
+        array $columns,
+        public RowSourceFactory $rowSource,
+        public DateTimeZone $timezone,
+        public array $metadata = [],
+    ) {
+        if ($reportId === '') {
+            throw new ConfigurationException('A plan needs the id of the report it belongs to.');
+        }
+
+        if ($columns === []) {
+            throw new ConfigurationException('A plan needs at least one column.', ['report' => $reportId]);
+        }
+
+        $seen = [];
+
+        foreach ($columns as $column) {
+            if (isset($seen[$column->key])) {
+                throw new ConfigurationException('Column keys must be unique within a report.', [
+                    'report' => $reportId,
+                    'key' => $column->key,
+                ]);
+            }
+
+            $seen[$column->key] = true;
+        }
+
+        $this->columns = $columns;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function headers(): array
+    {
+        return array_map(static fn (Column $column): string => $column->header, $this->columns);
+    }
+
+    /**
+     * Turns one raw row into the values of this plan's columns, in column order.
+     *
+     * @param array<string, mixed> $row
+     *
+     * @return list<string|int|bool|null>
+     */
+    public function normalizeRow(array $row): array
+    {
+        $values = [];
+
+        foreach ($this->columns as $column) {
+            if (!array_key_exists($column->key, $row)) {
+                throw new MappingException('A row is missing a declared column.', [
+                    'report' => $this->reportId,
+                    'key' => $column->key,
+                ]);
+            }
+
+            $values[] = $column->type->normalize($row[$column->key], $column->key, $this->timezone);
+        }
+
+        return $values;
+    }
+}
