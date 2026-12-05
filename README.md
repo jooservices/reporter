@@ -18,6 +18,19 @@ phase; each phase ends in a runnable example that produces a real artifact.
 Requirements, architecture, code standard, test strategy and the phase plan live in Confluence space
 JOOS under `Project — Reporter`. The public API contract is published alongside them.
 
+## Try it
+
+```bash
+composer install
+mkdir -p build/examples/plain build/examples/phalcon
+php examples/plain-php/export.php build/examples/plain
+php examples/phalcon/export.php build/examples/phalcon
+diff build/examples/plain/department-headcount.csv build/examples/phalcon/department-headcount.csv
+```
+
+Both consumers export the same report and publish the same bytes; `examples/README.md` explains what
+each command prints.
+
 ## Development
 
 ```bash
