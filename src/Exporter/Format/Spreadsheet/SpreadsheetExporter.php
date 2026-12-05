@@ -9,12 +9,12 @@ use JOOservices\Reporter\Control\ExportControl;
 use JOOservices\Reporter\Diagnostics\RowCounts;
 use JOOservices\Reporter\Exception\CapabilityException;
 use JOOservices\Reporter\Exception\MappingException;
-use JOOservices\Reporter\Exception\StoreException;
 use JOOservices\Reporter\Exporter\CellPolicy;
 use JOOservices\Reporter\Exporter\Engine\Spreadsheet\SpreadsheetEngine;
 use JOOservices\Reporter\Exporter\ExportOutcome;
 use JOOservices\Reporter\Exporter\Exporter;
 use JOOservices\Reporter\Files\Sink\SinkFactory;
+use JOOservices\Reporter\Files\TemporaryFile;
 use JOOservices\Reporter\Formatter\FormatterRegistry;
 use JOOservices\Reporter\Report\ReportPlan;
 use JOOservices\Reporter\Target\Target;
@@ -182,7 +182,7 @@ final readonly class SpreadsheetExporter implements Exporter
         // A workbook allows 31 characters in a sheet name, counted as characters: a Vietnamese or
         // CJK name must be cut by character, never by byte.
         $suffix = $sheet > 1 ? ' ' . $sheet : '';
-        $room = 31 - mb_strlen($suffix);
+        $room = 31 - strlen($suffix);
 
         return mb_substr($this->options->sheetName, 0, $room) . $suffix;
     }
@@ -196,8 +196,6 @@ final readonly class SpreadsheetExporter implements Exporter
 
     private function stagedPath(): string
     {
-        $path = tempnam(sys_get_temp_dir(), 'reporter-');
-
-        return is_string($path) ? $path : throw new StoreException('No temporary file for the workbook.');
+        return TemporaryFile::path('reporter-workbook-');
     }
 }

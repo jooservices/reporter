@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Builds the designed workbook the template tests fill: styled header, an original logo drawn here
+# (no third-party artwork), declared variables and a row marker. Regenerate it with this script; the
+# result is committed so the tests do not depend on a build step.
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+php -r '
+require "vendor/autoload.php";
+
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+
+$logo = imagecreatetruecolor(96, 96);
+imagesavealpha($logo, true);
+imagefill($logo, 0, 0, imagecolorallocatealpha($logo, 0, 0, 0, 127));
+$ink = imagecolorallocate($logo, 16, 82, 140);
+$accent = imagecolorallocate($logo, 232, 148, 42);
+imagefilledellipse($logo, 48, 48, 88, 88, $ink);
+imagefilledrectangle($logo, 42, 22, 54, 74, $accent);
+imagefilledrectangle($logo, 22, 42, 74, 54, $accent);
+imagepng($logo, "tests/Fixtures/templates/logo.png");
+
+$book = new Spreadsheet();
+$book->getProperties()->setTitle("Mẫu báo cáo ngoại trú")->setCompany("JOOservices");
+$sheet = $book->getActiveSheet();
+$sheet->setTitle("Báo cáo");
+
+$sheet->getCell("A1")->setValue("BÁO CÁO KHÁM NGOẠI TRÚ");
+$sheet->mergeCells("A1:D1");
+$sheet->getStyle("A1")->getFont()->setBold(true)->setSize(16);
+$sheet->getStyle("A1")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+$sheet->getRowDimension(1)->setRowHeight(42);
+
+$sheet->getCell("A2")->setValue("Kỳ báo cáo");
+$sheet->getCell("B2")->setValue("{{period}}");
+$sheet->getCell("A3")->setValue("Múi giờ");
+$sheet->getCell("B3")->setValue("{{timezone}}");
+$sheet->getStyle("A2:A3")->getFont()->setBold(true);
+
+$sheet->getCell("A5")->setValue("Khoa");
+$sheet->getCell("B5")->setValue("Mã bệnh nhân");
+$sheet->getCell("C5")->setValue("Ngày khám");
+$sheet->getCell("D5")->setValue("Hóa đơn");
+$sheet->getStyle("A5:D5")->getFont()->setBold(true);
+$sheet->getStyle("A5:D5")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB("DCE6F1");
+$sheet->getStyle("A5:D5")->getBorders()->getBottom()->setBorderStyle(Border::BORDER_THIN);
+
+$sheet->getCell("A6")->setValue("{{rows}}");
+
+foreach (["A" => 28, "B" => 18, "C" => 14, "D" => 16] as $column => $width) {
+    $sheet->getColumnDimension($column)->setWidth($width);
+}
+
+$drawing = new Drawing();
+$drawing->setName("JOOservices");
+$drawing->setDescription("Logo of the fictional organisation");
+$drawing->setPath("tests/Fixtures/templates/logo.png");
+$drawing->setHeight(56);
+$drawing->setCoordinates("D1");
+$drawing->setWorksheet($sheet);
+
+(new Xlsx($book))->save("tests/Fixtures/templates/outpatient.xlsx");
+$book->disconnectWorksheets();
+
+printf("template: %d bytes, logo: %d bytes\n",
+    filesize("tests/Fixtures/templates/outpatient.xlsx"),
+    filesize("tests/Fixtures/templates/logo.png"));
+'

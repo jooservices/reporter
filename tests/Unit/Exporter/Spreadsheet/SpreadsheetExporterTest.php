@@ -19,6 +19,7 @@ use JOOservices\Reporter\Target\StoreTarget;
 use JOOservices\Reporter\Tests\Support\FailingRowSourceFactory;
 use JOOservices\Reporter\Tests\Support\FakeSpreadsheetEngine;
 use JOOservices\Reporter\Tests\Support\InMemoryFileStore;
+use JOOservices\Reporter\Tests\Support\RecordingRowSourceFactory;
 use JOOservices\Reporter\Tests\Support\UnicodeReport;
 use PHPUnit\Framework\TestCase;
 
@@ -72,11 +73,31 @@ final class SpreadsheetExporterTest extends TestCase
         self::assertTrue($engine->closed);
         self::assertFalse($engine->discarded);
         self::assertSame(2, $outcome->rows->written);
+        self::assertSame(2, $outcome->rows->read);
+        self::assertSame(2, $outcome->rows->accepted);
+        self::assertSame(0, $outcome->rows->skipped);
         self::assertSame(
             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             $outcome->file->contentType,
         );
         self::assertSame('memory:reports/report.xlsx', $outcome->file->uri);
+    }
+
+    public function testClosesTheSourceAfterASuccessfulExport(): void
+    {
+        $sources = new RecordingRowSourceFactory([['department' => 'A', 'note' => '1', 'people' => 1]]);
+        $plan = $this->plan([]);
+
+        (new SpreadsheetExporter(Format::XLSX, new FakeSpreadsheetEngine(maxRowsPerSheet: 10, maxCellLength: 50)))
+            ->export(
+                new ReportPlan($plan->reportId, $plan->columns, $sources, $plan->timezone, $plan->metadata),
+                new StoreTarget(new InMemoryFileStore(), 'reports/closed.xlsx'),
+                new FormatterRegistry(),
+                new ExportControl(),
+            );
+
+        self::assertNotNull($sources->last);
+        self::assertTrue($sources->last->isClosed(), 'a finished export releases its source');
     }
 
     public function testContinuesOnANewSheetWhenTheReportOutgrowsOne(): void
@@ -97,6 +118,7 @@ final class SpreadsheetExporterTest extends TestCase
 
         self::assertSame(['Report', 'Report 2'], $engine->sheets, 'the report continues on a second sheet');
         self::assertSame(4, $outcome->rows->written, 'no row is dropped at the boundary');
+        self::assertSame(4, $outcome->rows->read, 'every row was read exactly once');
         self::assertCount(6, $engine->rows, 'two headers and four rows');
         self::assertSame(['Khoa, phòng', 'Ghi chú', 'Số người'], $engine->rows[3], 'the new sheet repeats the header');
         self::assertSame(['B', '2', 2], $engine->rows[2], 'the last row of the first sheet');
@@ -153,6 +175,49 @@ final class SpreadsheetExporterTest extends TestCase
             );
             self::assertTrue($engine->discarded);
         }
+    }
+
+    public function testStopsAtTheLimitTheCallerSetAndPublishesNothing(): void
+    {
+        $engine = new FakeSpreadsheetEngine(maxRowsPerSheet: 100, maxCellLength: 50);
+        $store = new InMemoryFileStore();
+
+        try {
+            (new SpreadsheetExporter(Format::XLSX, $engine))->export(
+                $this->plan([
+                    ['department' => 'A', 'note' => '1', 'people' => 1],
+                    ['department' => 'B', 'note' => '2', 'people' => 2],
+                ]),
+                new StoreTarget($store, 'reports/limited.xlsx'),
+                new FormatterRegistry(),
+                new ExportControl(
+                    new \JOOservices\Reporter\Control\Limits(maxRows: 1),
+                    new \JOOservices\Reporter\Control\NeverCancelled(),
+                    1,
+                ),
+            );
+            self::fail('an export past its row limit must not publish a workbook');
+        } catch (\JOOservices\Reporter\Exception\LimitExceededException $failure) {
+            self::assertSame('maxRows', $failure->context()['limit']);
+            self::assertCount(2, $engine->rows, 'the header and the one allowed row');
+            self::assertTrue($engine->discarded);
+            self::assertSame([], $store->committed);
+        }
+    }
+
+    public function testAcceptsAValueExactlyAsLongAsACellAllows(): void
+    {
+        $engine = new FakeSpreadsheetEngine(maxRowsPerSheet: 100, maxCellLength: 12);
+
+        $outcome = (new SpreadsheetExporter(Format::XLSX, $engine))->export(
+            $this->plan([['department' => 'Nội tổng hợp', 'note' => 'ổn', 'people' => 1]]),
+            new StoreTarget(new InMemoryFileStore(), 'reports/exact.xlsx'),
+            new FormatterRegistry(),
+            new ExportControl(),
+        );
+
+        self::assertSame(1, $outcome->rows->written, 'twelve characters fit a cell of twelve');
+        self::assertSame(['Nội tổng hợp', 'ổn', 1], $engine->rows[1]);
     }
 
     public function testKeepsTheWorkbookUnpublishedWhenTheRowsFail(): void
