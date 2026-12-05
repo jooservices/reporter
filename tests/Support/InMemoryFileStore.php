@@ -20,6 +20,9 @@ final class InMemoryFileStore implements FileStore
     /** @var list<string> */
     public array $discarded = [];
 
+    /** @var list<string> */
+    public array $committed = [];
+
     /**
      * @return resource
      */
@@ -34,6 +37,17 @@ final class InMemoryFileStore implements FileStore
         $this->streams[$key] = $stream;
 
         return $stream;
+    }
+
+    public function commit(string $key, int $bytes, string $contentType): FileResult
+    {
+        if (!isset($this->streams[$key])) {
+            throw new ConfigurationException('Nothing was staged under this key.', ['key' => $key]);
+        }
+
+        $this->committed[] = $key;
+
+        return new FileResult('memory:' . $key, $bytes, $contentType, hash('sha256', $this->contents($key)));
     }
 
     public function publish(string $key, string $stagedPath): FileResult

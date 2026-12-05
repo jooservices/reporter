@@ -6,6 +6,7 @@ namespace JOOservices\Reporter\Report;
 
 use DateTimeZone;
 use JOOservices\Reporter\Exception\ConfigurationException;
+use JOOservices\Reporter\Formatter\FormatterRegistry;
 use JOOservices\Reporter\Exception\MappingException;
 
 /**
@@ -58,6 +59,34 @@ final readonly class ReportPlan
     public function headers(): array
     {
         return array_map(static fn (Column $column): string => $column->header, $this->columns);
+    }
+
+    /**
+     * Turns one raw row into the values an exporter writes: normalized by column type, then passed
+     * through the formatter the column named. Every exporter uses this one path, so two formats of
+     * the same report cannot disagree.
+     *
+     * @param array<string, mixed> $row
+     *
+     * @return list<string|int|bool|null>
+     */
+    public function presentRow(array $row, FormatterRegistry $formatters): array
+    {
+        $presented = [];
+
+        foreach ($this->normalizeRow($row) as $index => $value) {
+            $formatterId = $this->columns[$index]->formatterId;
+
+            if ($formatterId === null) {
+                $presented[] = $value;
+
+                continue;
+            }
+
+            $presented[] = $formatters->get($formatterId)->format($value);
+        }
+
+        return $presented;
     }
 
     /**

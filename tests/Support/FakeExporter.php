@@ -63,15 +63,7 @@ final class FakeExporter implements Exporter
 
         try {
             foreach ($source->open() as $row) {
-                $values = $plan->normalizeRow($row);
-
-                foreach ($plan->columns as $index => $column) {
-                    if ($column->formatterId !== null) {
-                        $values[$index] = $formatters->get($column->formatterId)->format($values[$index]);
-                    }
-                }
-
-                $this->rows[] = array_values($values);
+                $this->rows[] = array_values($plan->presentRow($row, $formatters));
                 ++$written;
             }
         } finally {

@@ -16,6 +16,11 @@ interface FileStore
      */
     public function openStream(string $key);
 
+    /**
+     * Seals what was just written into the stream of that key and returns where it ended up.
+     */
+    public function commit(string $key, int $bytes, string $contentType): FileResult;
+
     public function publish(string $key, string $stagedPath): FileResult;
 
     /**
