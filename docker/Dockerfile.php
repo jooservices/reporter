@@ -26,7 +26,11 @@ RUN set -eux; \
 
 RUN git config --global --add safe.directory /package
 
+# The container runs as the invoking user, who has no home directory in the image, so Composer is
+# given a directory it can write for its cache and its own state.
 ENV COMPOSER_ALLOW_SUPERUSER=1 \
-    COMPOSER_CACHE_DIR=/tmp/composer-cache
+    COMPOSER_CACHE_DIR=/tmp/composer-cache \
+    COMPOSER_HOME=/tmp/composer-home \
+    HOME=/tmp
 
 WORKDIR /package
