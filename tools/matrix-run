@@ -18,7 +18,7 @@ composer install --no-interaction --prefer-dist --no-progress
 tools/check-traceability
 # A cover is measured at 300 dpi, where one A4 page is about 35 MB in memory, so the suite is given
 # a limit that does not depend on the container image's default ini.
-php -d memory_limit=512M "${COMPOSER_VENDOR_DIR}/bin/phpunit" --bootstrap "${COMPOSER_VENDOR_DIR}/autoload.php"
+php -d memory_limit=512M "${COMPOSER_VENDOR_DIR}/bin/phpunit"
 
 # The approved artifacts are checked on every runtime: a document a reader receives must not depend
 # on the PHP version that wrote it.
@@ -28,7 +28,7 @@ tools/build-cover-snapshots check
 
 if php -m | grep -qi '^pcov$'; then
     php -d pcov.enabled=1 -d memory_limit=512M "${COMPOSER_VENDOR_DIR}/bin/phpunit" \
-        --bootstrap "${COMPOSER_VENDOR_DIR}/autoload.php" \
+        \
         --coverage-cobertura "build/cobertura-php${version}.xml"
     php tools/check-coverage.php "build/cobertura-php${version}.xml" 100
     php -d memory_limit=2G "${COMPOSER_VENDOR_DIR}/bin/infection" \
