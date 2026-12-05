@@ -7,6 +7,8 @@ namespace JOOservices\Reporter\Tests\Unit\Exporter\Pdf;
 use DateTimeZone;
 use JOOservices\Reporter\Capability\Capability;
 use JOOservices\Reporter\Control\ExportControl;
+use JOOservices\Reporter\Control\Limits;
+use JOOservices\Reporter\Control\NeverCancelled;
 use JOOservices\Reporter\Exception\CapabilityException;
 use JOOservices\Reporter\Exception\StoreException;
 use JOOservices\Reporter\Exporter\Engine\Pdf\DompdfPdfEngine;
@@ -29,6 +31,7 @@ use JOOservices\Reporter\Template\TemplateRenderer;
 use JOOservices\Reporter\Tests\Support\FailingPublishStore;
 use JOOservices\Reporter\Tests\Support\FakeHttpClient;
 use JOOservices\Reporter\Tests\Support\InMemoryFileStore;
+use JOOservices\Reporter\Tests\Support\RecordingObserver;
 use JOOservices\Reporter\Tests\Support\RecordingRowSourceFactory;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\TestCase;
@@ -173,6 +176,28 @@ final class PdfExporterTest extends TestCase
         );
 
         self::assertSame(2, $outcome->rows->written, 'the last row the engine can hold is still drawn');
+    }
+
+    public function testReportsNoBytesWhileItIsStillReadingRows(): void
+    {
+        $observer = new RecordingObserver();
+        $control = new ExportControl(new Limits(), new NeverCancelled(), 1);
+        $control->watch($observer, 'pdf-report');
+
+        $this->exporter()->export(
+            $this->plan(['template' => 'table']),
+            new StoreTarget(new InMemoryFileStore(), 'reports/report.pdf'),
+            new FormatterRegistry(),
+            $control,
+        );
+
+        // A PDF does not exist until the whole document is laid out, so there is nothing written
+        // while the rows are read. Reporting anything else would be a number the caller cannot use,
+        // and a byte limit would then stop an export that has written nothing.
+        self::assertSame(
+            [['rows' => 1, 'bytes' => 0], ['rows' => 2, 'bytes' => 0]],
+            $observer->progress,
+        );
     }
 
     public function testReleasesTheSourceEvenWhenTheReportIsRefused(): void
