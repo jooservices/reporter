@@ -53,4 +53,13 @@ final class FormatterRegistryTest extends TestCase
             self::assertSame(['formatter' => 'money'], $failure->context());
         }
     }
+
+    public function testListsTheIdsItHolds(): void
+    {
+        $registry = new FormatterRegistry(['amount' => new UpperCaseFormatter()]);
+        $registry->register('plain', new UpperCaseFormatter());
+
+        self::assertSame(['amount', 'plain'], $registry->ids());
+        self::assertSame([], (new FormatterRegistry())->ids(), 'an empty registry lists nothing');
+    }
 }

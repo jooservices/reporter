@@ -10,7 +10,7 @@ definition of correct that only exists on a runner.
 
 | Job | What it does | Fails when |
 |---|---|---|
-| Package and static analysis | `composer validate --strict`, `composer lint`, `tools/check-traceability`, `php tools/check-docs.php` | metadata, PHPStan at level max, PSR-12, a renamed test in the requirement map, or a documentation example that no longer parses or runs |
+| Package and static analysis | `composer validate --strict`, `composer lint`, `tools/check-traceability`, `php tools/check-docs.php` | metadata, PHPStan at level max, PSR-12, cyclomatic complexity above 10 or dead code, a renamed test in the requirement map, or a documentation example that no longer parses or runs |
 | Runtime php85 | `tools/matrix php85` | any suite, any approved artifact, line coverage below 100 percent per file, mutation below 100 percent, or an advisory |
 | Runtime php86 | `tools/matrix php86` | the same, minus the coverage gates: pcov does not build on 8.6 |
 | Security (secrets) | `tools/scan secrets` | gitleaks finds anything in the tree or its history |

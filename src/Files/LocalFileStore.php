@@ -100,6 +100,7 @@ final class LocalFileStore implements FileStore
             throw new StoreException('The destination could not be opened for writing.', [
                 'key' => $key,
                 'reason' => $message,
+                'severity' => $severity,
             ]);
         });
 
@@ -119,7 +120,11 @@ final class LocalFileStore implements FileStore
     private function checksum(string $staged, string $key): string
     {
         set_error_handler(static function (int $severity, string $message) use ($key): bool {
-            throw new StoreException('The artifact could not be read.', ['key' => $key, 'reason' => $message]);
+            throw new StoreException('The artifact could not be read.', [
+                'key' => $key,
+                'reason' => $message,
+                'severity' => $severity,
+            ]);
         });
 
         try {
@@ -143,6 +148,7 @@ final class LocalFileStore implements FileStore
                 'key' => $key,
                 'staged' => $staged,
                 'reason' => $message,
+                'severity' => $severity,
             ]);
         });
 

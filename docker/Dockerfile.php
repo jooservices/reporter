@@ -2,7 +2,7 @@
 # (json, mbstring), plus Composer. Coverage is installed where the coverage driver builds: pcov
 # 1.0.12 does not compile on PHP 8.6, so the 8.6 container runs the suites and the 8.5 container
 # runs the suites, the coverage gate and mutation testing.
-ARG PHP_IMAGE=php:8.6-cli
+ARG PHP_IMAGE=php:8.6-cli@sha256:9bc69093cdff73d2dcf12bc34f4c308b8496a27dc3e6a4d0c332877289c6bf13
 ARG WITH_PCOV=0
 FROM ${PHP_IMAGE}
 

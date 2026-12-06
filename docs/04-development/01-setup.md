@@ -23,7 +23,7 @@ make verify
 
 ```text
 validate  composer.json is strict-valid
-lint      syntax, PHPStan at level max, PHPCS PSR-12
+lint      syntax, PHPStan at level max, PHPCS PSR-12, PHPMD complexity and dead code
 docs      every php block in the documentation parses; the runnable ones run
 traceability  every test named in the requirement map exists
 golden    the approved spreadsheet cells

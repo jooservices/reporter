@@ -25,6 +25,7 @@ vendor/bin/phpunit --filter CsvExporter # one class
 | Mutation score, 100 percent MSI and covered MSI | `make mutation` | a line that runs is not a line that is checked |
 | Requirement traceability | `tools/check-traceability` | every business requirement names the tests that prove it, and a renamed test fails the build |
 | Executable documentation | `php tools/check-docs.php` | an example that stops matching the API fails here, not in a reader's project |
+| Complexity and dead code | `composer lint:phpmd` | the engineering standard's hard gates that PHPStan and PHPCS do not measure: cyclomatic complexity 10, NPath, method length, parameter count, dead code, `exit`, `eval`, `goto` |
 | Approved artifacts | `tools/build-golden-fixtures check`, `tools/build-golden-pdf check`, `tools/build-cover-snapshots check` | what a reader sees cannot change unnoticed |
 
 ## Why mutation testing, and not only coverage
@@ -69,6 +70,6 @@ proved to work by being run against a deliberately broken input:
 - the cover comparison is shown to fail on a softened copy of the same page,
 - the sharpness measure is shown to fall on a blurred page,
 - the artwork text check is shown to fail on artwork with a label drawn back in,
-- the prefix probe is shown to fail when a generated file is removed.
+- the complexity gate is shown to fail on a method with a cyclomatic complexity of 13.
 
 A check that has never failed is a claim, not a test.

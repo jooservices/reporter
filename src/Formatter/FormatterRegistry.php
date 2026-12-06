@@ -54,4 +54,15 @@ final class FormatterRegistry
     {
         return isset($this->formatters[$id]);
     }
+
+    /**
+     * The ids registered, so an application can show what a column may name, as every other registry
+     * in this package allows.
+     *
+     * @return list<string>
+     */
+    public function ids(): array
+    {
+        return array_keys($this->formatters);
+    }
 }

@@ -78,6 +78,26 @@ final class LogProgress implements ExportObserver
 }
 ```
 
+### The observer the package ships
+
+Writing the same logging observer in every project is work nobody should repeat, so the package
+carries one for any PSR-3 logger:
+
+```php
+use JOOservices\Reporter\Diagnostics\LoggerObserver;
+use JOOservices\Reporter\ReportService;
+use Psr\Log\LogLevel;
+
+$service = new ReportService($planner, $formatters, new LoggerObserver($logger));
+
+// Or choose the levels: everything but a failure at the first, a failure at the second.
+$service = new ReportService($planner, $formatters, new LoggerObserver($logger, LogLevel::DEBUG, LogLevel::CRITICAL));
+```
+
+It logs four records — started, progress, finished, failed — each with ids, counts, durations and,
+for a failure, the already redacted context. It needs `psr/log`, which the package suggests and does
+not require.
+
 Two properties this relies on:
 
 - The counts are **exact**: `rowsRead` is the row the export is on, not an estimate.

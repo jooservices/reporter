@@ -1,13 +1,52 @@
-# JOOservices Reporter
+# jooservices/reporter
+
+[![CI](https://github.com/jooservices/reporter/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/jooservices/reporter/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/jooservices/reporter/actions/workflows/codeql.yml/badge.svg?branch=develop)](https://github.com/jooservices/reporter/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/jooservices/reporter/badge)](https://securityscorecards.dev/viewer/?uri=github.com/jooservices/reporter)
+[![Coverage](https://img.shields.io/badge/line%20coverage-100%25%20per%20file-brightgreen.svg)](docs/04-development/02-testing.md)
+[![Mutation score](https://img.shields.io/badge/mutation%20score-100%25-brightgreen.svg)](docs/04-development/02-testing.md)
+[![PHP Version](https://img.shields.io/badge/PHP-8.5%20%7C%208.6-blue.svg)](https://www.php.net/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A framework-neutral PHP report service. A caller supplies a report definition and its rows — an
 array, an object or a cursor read once — chooses a format, an optional template and engine, and a
 destination. The package returns the artifact with diagnostics, and refuses, by name, anything it
 cannot do correctly.
 
+## Features
+
+- **Five formats, one report**: CSV, JSON Lines, XLSX, ODS and PDF from the same definition, each
+  with a [written output contract](docs/02-user-guide/02-formats.md) and an artifact verified by an
+  independent reader.
+- **Rows that never fit in memory**: a row source is a generator read once and closed on every path;
+  one million rows export with no measurable memory growth.
+- **Decimals that stay decimals**: a decimal column takes a string or an integer and refuses a
+  float, because a float cannot carry money.
+- **Nothing half-written**: every artifact is staged beside its destination and published
+  atomically; a failed export publishes nothing.
+- **Refusal before work**: an impossible combination — an unknown format, a template no engine can
+  draw, a format that must seek given a pipe — is refused before the row source opens.
+- **Designed documents**: a designer's XLSX keeps its styles and logo; a PDF template paginates with
+  a repeating heading, through Chromium or in process.
+- **Safe by default**: a value a spreadsheet would evaluate is written as text and counted; a value
+  that is not UTF-8 is refused; a template cannot read outside the directories you allowed.
+- **Diagnostics without data**: duration, rows, bytes, stages, engine and a redacted failure
+  context — safe to log, with no value from a row, including through the PSR-3
+  [`LoggerObserver`](docs/02-user-guide/05-control-and-diagnostics.md).
+- **Replaceable everywhere**: report, row source, formatter, exporter, engine, template, target and
+  store are ports resolved by id, proved by a contract suite that drives a consumer's own
+  implementation of each.
+- **No framework, ever**: `src/` imports no framework class, and three tests measure it.
+
+## Requirements
+
+| | |
+|---|---|
+| PHP | `>=8.5.13 <9.0`, proved on 8.5.13 and 8.6.0 |
+| Extensions | `ext-json`, `ext-mbstring` |
+| Optional | `openspout/openspout` (XLSX, ODS), `phpoffice/phpspreadsheet` (designed workbooks), `dompdf/dompdf` (in-process PDF), any PSR-18 client plus a Gotenberg service (high-fidelity PDF), `psr/log` (the PSR-3 observer) |
+
 - Namespace: `JOOservices\Reporter\`
-- PHP: patched 8.5 and newer supported branches (proved on 8.5.13 and 8.6.0)
-- Formats: CSV, JSON Lines, XLSX, ODS, PDF
 - License: MIT
 - Documentation: [docs/README.md](docs/README.md)
 
@@ -148,11 +187,31 @@ branch percentage is not a gate: it counts an uncoverable exception edge for eve
 no suite can reach 100 percent — the detail is in
 [docs/04-development/02-testing.md](docs/04-development/02-testing.md).
 
+## Design notes
+
+- A registry maps an id to an implementation, so an `ExportRequest` stays a value: it can be put on a
+  queue, replayed and logged, and its options accept scalars only.
+- Capabilities are checked while planning, not while writing, so a report that cannot be written
+  never reads a row.
+- A PDF and a designed workbook are laid out whole, by design; only CSV, JSON Lines, XLSX and ODS
+  stream. The documentation says which is which instead of implying constant memory everywhere.
+- The suite reads every artifact back with a library other than the one that wrote it, because a
+  writer that reads its own output can agree with itself about a format that is wrong.
+- Branch coverage is not a gate: Xdebug counts an uncoverable exception edge per function call. The
+  gates are 100 percent line coverage per file and a 100 percent mutation score.
+
+## Support
+
+- Questions and defects: [GitHub issues](https://github.com/jooservices/reporter/issues)
+- Security: [the security policy](.github/SECURITY.md) — report privately, never in an issue
+- Contributing: [docs/04-development/05-contributing.md](docs/04-development/05-contributing.md)
+- Changes: [CHANGELOG.md](CHANGELOG.md)
+
 ## Status
 
 All four delivery phases are complete and every ticket in the `JRPT` project is closed. Release 1.0.0
 is prepared through [the release checklist](docs/04-development/04-release-checklist.md) and is not
-tagged yet.
+tagged yet, so install from the repository until it is.
 
 ## License
 

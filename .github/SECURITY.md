@@ -7,9 +7,12 @@ The latest release of `jooservices/reporter` receives security fixes. The packag
 
 ## Reporting a vulnerability
 
-Report privately through GitHub Security Advisories on this repository
-(`Security` → `Report a vulnerability`). Please include the version, the PHP runtime, the engine in
-use and the smallest input that reproduces the problem.
+Report privately through
+[GitHub Security Advisories on this repository](https://github.com/jooservices/reporter/security/advisories/new),
+or by email to <admin@jooservices.com> if you cannot use GitHub. Please include the version, the PHP
+runtime, the engine in use and the smallest input that reproduces the problem.
+
+Do not open a public issue for a vulnerability.
 
 Expect an acknowledgement within three working days and an assessment within ten. A confirmed
 vulnerability is fixed on `develop`, released, and credited in the advisory unless you ask otherwise.

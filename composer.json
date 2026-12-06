@@ -19,6 +19,13 @@
             "email": "admin@jooservices.com"
         }
     ],
+    "homepage": "https://github.com/jooservices/reporter",
+    "support": {
+        "issues": "https://github.com/jooservices/reporter/issues",
+        "source": "https://github.com/jooservices/reporter",
+        "docs": "https://github.com/jooservices/reporter/blob/develop/docs/README.md",
+        "security": "https://github.com/jooservices/reporter/security/policy"
+    },
     "require": {
         "php": ">=8.5.13 <9.0",
         "ext-json": "*",
@@ -31,19 +38,22 @@
         "nyholm/psr7": "^1.8",
         "openspout/openspout": "^5.15",
         "phalcon/phalcon": "^6.0",
+        "phpmd/phpmd": "^3.0",
         "phpoffice/phpspreadsheet": "^5.12",
         "phpstan/phpstan": "^2.0",
         "phpunit/phpunit": "^13.0",
         "psr/http-client": "^1.0",
+        "psr/log": "^3.0",
         "squizlabs/php_codesniffer": "^4.0",
         "symfony/http-client": "^7.4 || ^8.0"
     },
     "suggest": {
-        "psr/log": "Enables LoggerObserver for PSR-3 diagnostics logging",
+        "psr/log": "Lets LoggerObserver write the life of an export to any PSR-3 logger",
         "openspout/openspout": "Enables the streaming XLSX and ODS exporters",
         "phpoffice/phpspreadsheet": "Enables the template-based XLSX exporter and reads workbooks back in tests",
         "psr/http-client": "Required by the Gotenberg PDF engine adapter, supplied by the consumer",
-        "dompdf/dompdf": "Enables the PHP-only PDF engine adapter"
+        "dompdf/dompdf": "Enables the in-process PDF engine adapter",
+        "ext-gd": "Only the test suite needs it, to measure a rasterized page"
     },
     "config": {
         "platform": {
@@ -68,10 +78,12 @@
         "lint:syntax": "find src tests -name '*.php' -print0 | xargs -0 -n1 php -l",
         "lint:phpstan": "phpstan analyse --configuration=phpstan.neon --memory-limit=512M",
         "lint:phpcs": "phpcs --standard=phpcs.xml src tests",
+        "lint:phpmd": "phpmd analyze src --format text --ruleset phpmd.xml --no-progress",
         "lint": [
             "@lint:syntax",
             "@lint:phpstan",
-            "@lint:phpcs"
+            "@lint:phpcs",
+            "@lint:phpmd"
         ],
         "test": "phpunit --no-coverage",
         "test:coverage": "php -d pcov.enabled=1 vendor/bin/phpunit --coverage-cobertura build/cobertura.xml",
