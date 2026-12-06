@@ -59,8 +59,10 @@ COVERAGE_UPLOADS = enabled
 Until it is set the two steps are skipped and the job prints exactly that, with what to do. A
 skipped upload is visible in the log rather than silently absent, and no gate is weakened by it.
 
-SonarCloud is also the only thing that measures **duplication**, which the engineering standard names
-as a hard gate and no local tool covers.
+SonarCloud is also the only thing here that measures **duplication**. It measures it; it does not
+gate on it. No required check fails a build for duplication today, so the engineering standard's
+duplication limit is reported and reviewed, not enforced — and this page says so rather than letting
+a reader assume a gate that does not exist.
 
 ## How a change reaches develop
 
