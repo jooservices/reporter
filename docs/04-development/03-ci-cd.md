@@ -34,7 +34,7 @@ runner's PHP, which is why a defect that only appears without a local `vendor/` 
 | `semantic-pr.yml` | pull request | the title follows the same rule |
 | `scorecard.yml` | push to develop, weekly | the OpenSSF supply-chain checks |
 | `link-check.yml` | documentation changes, weekly | every link in the documentation resolves |
-| `claude-review.yml` | pull request, and any `@claude` mention | Claude Code reviews the change against the promises this package makes, and answers when it is asked |
+| `claude-review.yml` | every pull request | Claude Code reviews the change against the promises this package makes |
 | `pr-labeler.yml`, `stale.yml` | pull request, daily | the review list stays readable |
 | `release.yml` | a pushed `v*.*.*` tag | see below |
 
@@ -63,6 +63,10 @@ SonarCloud is also the only thing that measures **duplication**, which the engin
 as a hard gate and no local tool covers.
 
 ## How a change reaches develop
+
+Claude Code reviews; it is not summoned by a comment. A comment trigger lets anyone who can write a
+comment start a privileged job on a public repository, which is what zizmor's `dangerous-triggers`
+audit is about, so this workflow runs on the pull request itself and nothing else.
 
 `develop` is protected: no force push, no deletion, linear history, and every one of the CI checks
 must pass. A change arrives through a pull request, which is reviewed before it merges — by the
