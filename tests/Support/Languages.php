@@ -10,7 +10,7 @@ namespace JOOservices\Reporter\Tests\Support;
  * diacritics, the three CJK writing systems, two right-to-left scripts, and scripts whose shaping
  * or combining marks break a naive renderer.
  *
- * @see docs/languages.md
+ * @see docs/05-maintenance/03-languages.md
  */
 final class Languages
 {

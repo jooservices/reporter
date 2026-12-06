@@ -16,6 +16,7 @@ export REPORTER_AUTOLOAD="${PWD}/${COMPOSER_VENDOR_DIR}/autoload.php"
 composer validate --strict
 composer install --no-interaction --prefer-dist --no-progress
 tools/check-traceability
+php tools/check-docs.php
 "${COMPOSER_VENDOR_DIR}/bin/phpunit"
 
 # The approved artifacts are checked on every runtime: a document a reader receives must not depend

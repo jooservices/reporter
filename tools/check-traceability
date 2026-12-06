@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fails when a test named in docs/traceability.md no longer exists, so the requirement map cannot rot.
+# Fails when a test named in docs/05-maintenance/01-traceability.md no longer exists, so the requirement map cannot rot.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -23,7 +23,7 @@ while read -r reference; do
         echo "missing test method ${method} in ${path}"
         missing=$((missing + 1))
     fi
-done < <(grep -oE '[A-Za-z\\]*Tests\\[A-Za-z\\]+::test[A-Za-z0-9_]+' "${root}/docs/traceability.md" | sort -u)
+done < <(grep -oE '[A-Za-z\\]*Tests\\[A-Za-z\\]+::test[A-Za-z0-9_]+' "${root}/docs/05-maintenance/01-traceability.md" | sort -u)
 
 if [[ "${missing}" -ne 0 ]]; then
     echo "traceability: ${missing} of ${checked} referenced tests do not exist"

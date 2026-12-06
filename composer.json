@@ -78,6 +78,7 @@
         "coverage:check": "php tools/check-coverage.php build/cobertura.xml 100",
         "ci": [
             "@lint",
+            "@docs",
             "@traceability",
             "@golden",
             "@golden:pdf",
@@ -88,6 +89,7 @@
         ],
         "mutation": "php -d memory_limit=2G infection --threads=max --no-progress --no-interaction --initial-tests-php-options=\"-d pcov.enabled=1\"",
         "traceability": "tools/check-traceability",
+        "docs": "php tools/check-docs.php",
         "smoke:clean-consumer": "tools/clean-consumer-smoke",
         "golden": "tools/build-golden-fixtures check",
         "golden:pdf": "tools/build-golden-pdf check",

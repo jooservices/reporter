@@ -1,8 +1,8 @@
-.PHONY: precheck verify validate lint test test-coverage coverage-check mutation traceability smoke fixtures golden golden-pdf covers renderer scan
+.PHONY: precheck verify validate lint test test-coverage coverage-check mutation traceability smoke fixtures golden golden-pdf covers renderer scan docs
 
-precheck: validate lint fixtures test
+precheck: validate lint docs fixtures test
 
-verify: validate lint traceability golden fixtures renderer golden-pdf covers test-coverage coverage-check mutation
+verify: validate lint docs traceability golden fixtures renderer golden-pdf covers test-coverage coverage-check mutation
 
 validate:
 	composer validate --strict
@@ -26,6 +26,10 @@ mutation:
 
 traceability:
 	tools/check-traceability
+
+# Every PHP block in the documentation must parse, and a block marked "// runnable" must run.
+docs:
+	php tools/check-docs.php
 
 # Fails when an export would change what an independent reader sees.
 golden:

@@ -10,6 +10,7 @@ SEMGREP="semgrep/semgrep:1.179.0@sha256:67319956da3dcb58baf5b322899c15458e3963e7
 ACTIONLINT="rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667"
 SHELLCHECK="koalaman/shellcheck:v0.11.0"
 HADOLINT="hadolint/hadolint:v2.12.0"
+OSV="ghcr.io/google/osv-scanner:v2.7.0"
 
 run() {
     # The container runs as the invoking user, who has no home directory inside the image, so every
@@ -44,6 +45,11 @@ shell() {
         tools/matrix tools/matrix-run tools/scan tools/verify-sheet-boundary
 }
 
+vulnerabilities() {
+    echo "== osv-scanner"
+    run --entrypoint /osv-scanner "${OSV}" --lockfile=/repo/composer.lock
+}
+
 dockerfiles() {
     echo "== hadolint"
     for file in docker/Dockerfile.php docker/Dockerfile.renderer; do
@@ -54,12 +60,13 @@ dockerfiles() {
 
 case "${1:-all}" in
     secrets) secrets ;;
+    osv) vulnerabilities ;;
     sast) sast ;;
     actions) actions ;;
     shell) shell ;;
     docker) dockerfiles ;;
-    all) secrets; sast; actions; shell; dockerfiles ;;
-    *) echo "usage: tools/scan [secrets|sast|actions|shell|docker|all]" >&2; exit 2 ;;
+    all) secrets; sast; vulnerabilities; actions; shell; dockerfiles ;;
+    *) echo "usage: tools/scan [secrets|sast|osv|actions|shell|docker|all]" >&2; exit 2 ;;
 esac
 
 echo "scan OK"

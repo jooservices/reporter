@@ -3,7 +3,7 @@
 /**
  * Draws the visual identity of the two fictional institutions the reference reports belong to.
  * Everything is geometry: no text and no third-party asset, so the provenance of every pixel is this
- * file, and every word on a cover is written once, by the report template. See docs/brand-assets.md.
+ * file, and every word on a cover is written once, by the report template. See docs/05-maintenance/02-brand-assets.md.
  */
 
 declare(strict_types=1);

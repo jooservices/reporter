@@ -10,4 +10,4 @@
 - [ ] `tools/matrix php85` and `tools/matrix php86` green
 - [ ] `tools/scan` green
 - [ ] Approved artifacts unchanged, or the difference reviewed and re-approved deliberately
-- [ ] `docs/traceability.md` names the tests that prove the requirement
+- [ ] `docs/05-maintenance/01-traceability.md` names the tests that prove the requirement

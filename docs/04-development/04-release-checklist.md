@@ -9,7 +9,7 @@ No line is ticked from a report: each one is ticked from the output of its own c
 |---|---|---|---|
 | 1 | Package metadata | `composer validate --strict` | no warning |
 | 2 | Syntax, static analysis, style | `composer lint` | PHPStan level max clean, PHPCS PSR-12 clean |
-| 3 | Traceability | `tools/check-traceability` | every test named in `docs/traceability.md` exists |
+| 3 | Traceability | `tools/check-traceability` | every test named in `docs/05-maintenance/01-traceability.md` exists |
 | 4 | Approved spreadsheets | `tools/build-golden-fixtures check` | the record matches cell for cell |
 | 5 | Approved PDF reports | `tools/build-golden-pdf check` | pages, paper, fonts, images and page text match |
 | 6 | Approved covers | `tools/build-cover-snapshots check` | each cover differs from its approved snapshot by less than 0.75 of a level |
@@ -78,7 +78,7 @@ reviewed SQL oracle of each database, not with a value typed into a test.
 - [ ] `composer audit` and the secret scan clean
 - [ ] `tools/matrix` green on both runtimes
 - [ ] `tools/clean-consumer-smoke` green
-- [ ] `docs/traceability.md` covers every business requirement
+- [ ] `docs/05-maintenance/01-traceability.md` covers every business requirement
 - [ ] `CHANGELOG.md` names the version, the date and what changed
 - [ ] the version in the tag matches the one the documentation installs
 

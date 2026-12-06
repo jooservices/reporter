@@ -56,7 +56,7 @@ styles and logo. Measured on this machine: 5 rows each, 4,641 bytes as XLSX, 2,9
 8,583 bytes as the designed workbook.
 
 The limits of both spreadsheet paths, and the command that measured them, are in
-`docs/spreadsheet-limits.md`.
+`docs/02-user-guide/06-spreadsheet-limits.md`.
 
 ## Phase 4: the finished PDF reports
 
@@ -71,3 +71,12 @@ It writes `clinic-outpatient.pdf` and `school-term.pdf`: the clinic's monthly ou
 the school's end-of-term report, each with a full-bleed cover, a page of figures and a table that
 repeats its heading on every page. Set `REPORTER_PREPARED_AT` to a fixed timestamp to reproduce the
 approved documents exactly.
+
+## Where to read more
+
+Each example has a page in the documentation that explains what it proves:
+
+- [plain PHP](../docs/03-examples/01-plain-php.md)
+- [Phalcon and Laravel](../docs/03-examples/02-frameworks.md)
+- [streaming from a database](../docs/03-examples/03-database-streaming.md)
+- [the finished reports](../docs/03-examples/04-finished-reports.md)
