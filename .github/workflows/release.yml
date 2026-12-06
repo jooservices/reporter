@@ -79,9 +79,10 @@ jobs:
         with:
           persist-credentials: false
 
+      # The runner already carries gh, so the release is created by the tool this repository uses
+      # everywhere else rather than by a third-party action with a token.
       - name: Create the GitHub release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
-        with:
-          generate_release_notes: true
-          draft: false
-          prerelease: false
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: gh release create "${RELEASE_TAG}" --verify-tag --generate-notes
