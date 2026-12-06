@@ -27,8 +27,8 @@ tools/build-cover-snapshots check
 
 if php -m | grep -qi '^pcov$'; then
     php -d pcov.enabled=1 "${COMPOSER_VENDOR_DIR}/bin/phpunit" \
-        \
-        --coverage-cobertura "build/cobertura-php${version}.xml"
+        --coverage-cobertura "build/cobertura-php${version}.xml" \
+        --coverage-clover "build/clover-php${version}.xml"
     php tools/check-coverage.php "build/cobertura-php${version}.xml" 100
     php -d memory_limit=2G "${COMPOSER_VENDOR_DIR}/bin/infection" \
         --threads=max --no-progress --no-interaction \

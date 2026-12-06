@@ -161,7 +161,12 @@ jobs:
 
       - name: Say what was measured
         run: |
-          test -s build/clover-php85.xml
+          set -euo pipefail
+          ls -la build
+          if [ ! -s build/clover-php85.xml ]; then
+            echo "The runtime matrix produced no clover report, so there is nothing to upload." >&2
+            exit 1
+          fi
           grep -o 'statements="[0-9]*" coveredstatements="[0-9]*"' build/clover-php85.xml | tail -1
           cat build/infection-summary.txt
 
