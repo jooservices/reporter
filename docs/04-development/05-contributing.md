@@ -31,6 +31,12 @@ A change to a finished report, a cover or a spreadsheet changes an approved arti
 deliberately with `tools/build-golden-fixtures`, `tools/build-golden-pdf` or
 `tools/build-cover-snapshots`, and say in the pull request what changed and why.
 
+## How a change reaches develop
+
+`develop` takes no direct push: open a pull request from a branch, let CI run, and merge it once it
+is green and approved. The branch is protected against force pushes, deletion and a non-linear
+history, and every CI check is required.
+
 ## Commits and pull requests
 
 A commit message is `type(scope): Subject (JRPT-123)`: a conventional type, a scope, a subject that
