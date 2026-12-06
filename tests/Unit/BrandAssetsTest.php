@@ -59,21 +59,24 @@ final class BrandAssetsTest extends TestCase
     }
 
     #[DataProvider('covers')]
-    public function testACoverNeverCutsOffItsOwnLabel(string $file): void
+    public function testACoverCarriesNoTextOfItsOwn(string $file): void
     {
         $image = Raster::load($this->asset($file));
-        $width = imagesx($image);
 
-        // The institution's name is written in white on the coloured band at the top. If the name is
-        // wider than the artwork, its last letters run off the right edge, which no reader can read
-        // and no later layout can repair. The band's ink must stop before the edge.
-        $band = Raster::lightBox($image, 360, 150, $width - 360, 180);
-        $margin = $width - 1 - $band['right'];
-
-        self::assertGreaterThanOrEqual(
-            40,
-            $margin,
-            $file . ': the label reaches within ' . $margin . ' pixels of the right edge',
+        // Every word on a cover is written once, by the report template. Artwork that carries its
+        // own text repeats what the template writes, and nothing can keep the two in step. Text is
+        // visible in the measurement: glyphs are a dense field of small steps, while a band, a ring
+        // and a rule are almost flat. Measured on this artwork before and after the text was
+        // removed: 150.0 and 4.0 over the band, 55.3 and 1.6 over the whole page.
+        self::assertLessThan(
+            20.0,
+            Raster::sharpness($image, 0, 0, imagesx($image), 640),
+            $file . ': the band carries detail only text explains',
+        );
+        self::assertLessThan(
+            10.0,
+            Raster::sharpness($image, 0, 0, imagesx($image), imagesy($image)),
+            $file . ': the page carries detail only text explains',
         );
     }
 

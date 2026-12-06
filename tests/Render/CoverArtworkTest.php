@@ -131,6 +131,34 @@ final class CoverArtworkTest extends TestCase
     }
 
     #[DataProvider('reports')]
+    public function testTheCoverWritesEveryFactExactlyOnce(string $report): void
+    {
+        $text = (string) preg_replace('/\s+/u', ' ', Pdf::text($this->pdf($report), 1));
+
+        $facts = $report === 'clinic-outpatient'
+            ? ['Phòng khám Đa khoa An Khang', 'Tháng 11 năm 2026', '06/12/2026 09:00']
+            : ['Trường THPT Nguyễn Hiền', 'Học kỳ 1 2026-2027', '06/12/2026 09:00'];
+
+        // A cover that says the same thing twice was assembled by two places that cannot be kept in
+        // step. Each fact is written once, by the template; the artwork behind it carries no text.
+        foreach ($facts as $fact) {
+            self::assertSame(
+                1,
+                substr_count($text, $fact),
+                $report . ': "' . $fact . '" is not written exactly once on the cover',
+            );
+        }
+
+        // The mark is placed once, over artwork that carries none.
+        $marks = array_filter(
+            Pdf::images($this->pdf($report)),
+            static fn (array $image): bool => $image['page'] === 1 && $image['type'] === 'image',
+        );
+
+        self::assertCount(2, $marks, $report . ': the cover carries the artwork and the mark, nothing else');
+    }
+
+    #[DataProvider('reports')]
     public function testNoFontOnTheCoverWasSubstituted(string $report): void
     {
         $fonts = Pdf::fonts($this->pdf($report));

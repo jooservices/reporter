@@ -25,12 +25,14 @@ declare(strict_types=1);
                  page-break-after: always; }
         .cover .art { position: absolute; top: 0; left: 0; width: 210mm; height: 297mm;
                       object-fit: cover; }
-        .cover .panel { position: absolute; bottom: 22mm; left: 18mm; right: 18mm;
+        .cover .panel { position: absolute; top: 92mm; left: 20mm; right: 34mm;
                         background: rgba(255, 255, 255, 0.93); border-left: 6px solid #10528c;
-                        padding: 10mm 9mm; }
-        .cover .mark { height: 26mm; margin-bottom: 5mm; }
+                        padding: 12mm 11mm; }
+        .cover .mark { height: 30mm; margin-bottom: 6mm; }
         .cover h1 { color: #10528c; font-size: 22pt; margin: 0 0 2mm; }
         .cover h2 { color: #3d5a73; font-size: 12pt; font-weight: normal; margin: 0 0 6mm; }
+        .cover .cover-foot { position: absolute; bottom: 30mm; left: 20mm; right: 34mm;
+                             color: #3d5a73; font-size: 8.5pt; line-height: 1.5; }
         .meta { color: #33465c; font-size: 10pt; line-height: 1.6; }
         .meta strong { color: #15202b; }
         h3 { color: #10528c; font-size: 13pt; margin: 0 0 4mm; }
@@ -64,6 +66,7 @@ declare(strict_types=1);
                 Lập lúc: <?= $context->variable('prepared_on') ?>
             </div>
         </div>
+        <div class="cover-foot"><?= $context->variable('confidentiality') ?></div>
     </div>
 
     <h3>Tổng quan kỳ báo cáo</h3>
