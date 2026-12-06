@@ -1,8 +1,9 @@
 # Claude Code reviews every pull request.
 #
-# It needs a credential this repository does not carry by default: install the Claude GitHub App on
-# the repository, which adds CLAUDE_CODE_OAUTH_TOKEN, or add an ANTHROPIC_API_KEY secret. Without
-# one the jobs skip and say so, so a missing credential is visible and nothing is silently unreviewed.
+# It needs two things this repository does not carry by default: the Claude GitHub App installed on
+# it, and a credential secret - CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY. Installing the App does
+# not create the secret; `claude /install-github-app` does both. Without a credential the job skips
+# and says so, so a missing one is visible and nothing is silently unreviewed.
 name: Claude Code
 
 # It reviews; it is not summoned. A comment trigger would let anyone who can write a comment start a
@@ -42,8 +43,9 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           echo "Claude Code has no credential in this repository, so this pull request was not"
-          echo "reviewed by it. Install the Claude GitHub App on the repository, or add an"
-          echo "ANTHROPIC_API_KEY secret."
+          echo "reviewed by it. Install the Claude GitHub App on the repository and add a"
+          echo "CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY secret; 'claude /install-github-app'"
+          echo "does both."
 
       - name: Review
         if: env.CLAUDE_CODE_OAUTH_TOKEN != '' || env.ANTHROPIC_API_KEY != ''

@@ -64,6 +64,11 @@ as a hard gate and no local tool covers.
 
 ## How a change reaches develop
 
+Claude Code needs the GitHub App installed **and** a credential secret — `CLAUDE_CODE_OAUTH_TOKEN`
+or `ANTHROPIC_API_KEY`. Installing the App does not create the secret on its own;
+`claude /install-github-app` does both. Without a credential the job says so and stays green, rather
+than letting a pull request look reviewed when nothing read it.
+
 Claude Code reviews; it is not summoned by a comment. A comment trigger lets anyone who can write a
 comment start a privileged job on a public repository, which is what zizmor's `dangerous-triggers`
 audit is about, so this workflow runs on the pull request itself and nothing else.
