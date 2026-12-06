@@ -26,7 +26,6 @@ services:
     working_dir: /package
     volumes:
       - ../:/package:rw
-      - composer-cache:/tmp/composer-cache
     command: ["tools/matrix-run"]
 
   php86:
@@ -49,7 +48,6 @@ services:
     working_dir: /package
     volumes:
       - ../:/package:rw
-      - composer-cache:/tmp/composer-cache
     command: ["tools/matrix-run"]
 
   # The disposable database the reference reports are measured against. Pinned by digest so a seed
@@ -88,6 +86,3 @@ services:
       interval: 3s
       timeout: 3s
       retries: 40
-
-volumes:
-  composer-cache:

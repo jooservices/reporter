@@ -8,13 +8,15 @@ set -euo pipefail
 php -v | head -1
 version="$(php -r 'echo PHP_MAJOR_VERSION . PHP_MINOR_VERSION;')"
 export COMPOSER_VENDOR_DIR="build/vendor-php${version}"
+# The published examples and the artifact recorders are separate PHP processes that require their
+# own project's autoloader. In a container there is no such project, so they are told where this
+# runtime's dependencies are.
+export REPORTER_AUTOLOAD="${PWD}/${COMPOSER_VENDOR_DIR}/autoload.php"
 
 composer validate --strict
 composer install --no-interaction --prefer-dist --no-progress
 tools/check-traceability
-# A cover is measured at 300 dpi, where one A4 page is about 35 MB in memory, so the suite is given
-# a limit that does not depend on the container image's default ini.
-php -d memory_limit=512M "${COMPOSER_VENDOR_DIR}/bin/phpunit"
+"${COMPOSER_VENDOR_DIR}/bin/phpunit"
 
 # The approved artifacts are checked on every runtime: a document a reader receives must not depend
 # on the PHP version that wrote it.
@@ -23,7 +25,8 @@ tools/build-golden-pdf check
 tools/build-cover-snapshots check
 
 if php -m | grep -qi '^pcov$'; then
-    php -d pcov.enabled=1 -d memory_limit=512M "${COMPOSER_VENDOR_DIR}/bin/phpunit" \
+    php -d pcov.enabled=1 "${COMPOSER_VENDOR_DIR}/bin/phpunit" \
+        \
         --coverage-cobertura "build/cobertura-php${version}.xml"
     php tools/check-coverage.php "build/cobertura-php${version}.xml" 100
     php -d memory_limit=2G "${COMPOSER_VENDOR_DIR}/bin/infection" \

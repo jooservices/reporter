@@ -8,7 +8,7 @@
 
 declare(strict_types=1);
 
-require dirname(__DIR__, 3) . '/vendor/autoload.php';
+require getenv('REPORTER_AUTOLOAD') ?: dirname(__DIR__, 3) . '/vendor/autoload.php';
 require __DIR__ . '/pdf.php';
 
 use JOOservices\Reporter\Tests\Fixtures\Golden\CoverSnapshots;

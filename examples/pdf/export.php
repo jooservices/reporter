@@ -34,7 +34,9 @@ use JOOservices\Reporter\Template\TemplateRegistry;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Symfony\Component\HttpClient\Psr18Client;
 
-require __DIR__ . '/../../vendor/autoload.php';
+// A consumer requires the autoloader of its own project. REPORTER_AUTOLOAD overrides that for
+// a runtime matrix container, where the dependencies live in a directory of their own.
+require getenv('REPORTER_AUTOLOAD') ?: __DIR__ . '/../../vendor/autoload.php';
 require __DIR__ . '/../shared/PdoCursorSource.php';
 require __DIR__ . '/../shared/ClinicOutpatientReport.php';
 require __DIR__ . '/../shared/SchoolTermReport.php';
