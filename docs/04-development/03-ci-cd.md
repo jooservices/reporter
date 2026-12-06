@@ -37,17 +37,26 @@ runner's PHP, which is why a defect that only appears without a local `vendor/` 
 | `pr-labeler.yml`, `stale.yml` | pull request, daily | the review list stays readable |
 | `release.yml` | a pushed `v*.*.*` tag | see below |
 
-## Coverage upload, and the two tokens
+## Coverage upload, and why it is not a gate
 
-The coverage job takes the measurements the php85 matrix produced, prints them, then uploads:
+The coverage job takes the measurements the php85 matrix produced, prints them, and uploads them to
+**Codecov** (`CODECOV_TOKEN`) and **SonarQube** — SonarCloud by default, or `SONAR_HOST_URL` —
+(`SONAR_TOKEN`), using `sonar-project.properties` and the clover report the matrix wrote.
 
-- **Codecov**, with `CODECOV_TOKEN`
-- **SonarQube** (SonarCloud by default, or `SONAR_HOST_URL`), with `SONAR_TOKEN`, using
-  `sonar-project.properties` and the clover report the matrix wrote
+Those two are **reporting**, not gates. The gates are 100 percent line coverage per file and a 100
+percent mutation score, and they run inside the runtime matrix, where they fail the build.
 
-Where a token is not available to this repository the step is skipped and the job prints which upload
-was skipped and why, so a missing grant is visible rather than silently absent. It is an
-organisation-level grant, not a repository setting.
+Each service needs the project to exist on its side before it accepts an upload: Codecov answers
+`Repository not found` for a repository that has not been added, and SonarCloud needs the project
+key in `sonar-project.properties` to exist. So the uploads are behind one switch:
+
+```text
+Repository → Settings → Secrets and variables → Actions → Variables
+COVERAGE_UPLOADS = enabled
+```
+
+Until it is set the two steps are skipped and the job prints exactly that, with what to do. A
+skipped upload is visible in the log rather than silently absent, and no gate is weakened by it.
 
 ## Releasing
 

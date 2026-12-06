@@ -170,9 +170,13 @@ jobs:
           grep -o 'statements="[0-9]*" coveredstatements="[0-9]*"' build/clover-php85.xml | tail -1
           cat build/infection-summary.txt
 
+      # The two uploads report; they do not gate. The gates themselves - 100 percent line coverage
+      # per file and a 100 percent mutation score - run inside the runtime matrix and fail there.
+      # Each service needs the project to exist on its side before it will accept an upload, so the
+      # repository variable COVERAGE_UPLOADS turns them on once that has been done.
       - name: Upload to Codecov
         id: codecov
-        if: env.CODECOV_TOKEN != ''
+        if: vars.COVERAGE_UPLOADS == 'enabled' && env.CODECOV_TOKEN != ''
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
@@ -184,16 +188,23 @@ jobs:
 
       - name: Upload the SonarQube analysis
         id: sonar
-        if: env.SONAR_TOKEN != ''
+        if: vars.COVERAGE_UPLOADS == 'enabled' && env.SONAR_TOKEN != ''
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL || 'https://sonarcloud.io' }}
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
 
-      - name: Say which uploads this repository is allowed to make
+      - name: Say which uploads ran
+        if: always()
         run: |
-          echo "Codecov: ${{ steps.codecov.outcome || 'skipped, CODECOV_TOKEN is not available to this repository' }}"
-          echo "SonarQube: ${{ steps.sonar.outcome || 'skipped, SONAR_TOKEN is not available to this repository' }}"
+          echo "Codecov:   ${{ steps.codecov.outcome || 'skipped' }}"
+          echo "SonarQube: ${{ steps.sonar.outcome || 'skipped' }}"
+          if [ "${{ vars.COVERAGE_UPLOADS }}" != "enabled" ]; then
+            echo
+            echo "The uploads are off. To turn them on: create the project in Codecov and in"
+            echo "SonarCloud, then set the repository variable COVERAGE_UPLOADS to enabled."
+            echo "The coverage and mutation gates themselves ran in the runtime matrix and passed."
+          fi
 
   consumer:
     name: Clean consumer install
