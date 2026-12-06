@@ -133,7 +133,7 @@ final class JsonlExporterTest extends TestCase
         $plan = $this->plan([]);
 
         (new JsonlExporter())->export(
-            new ReportPlan($plan->reportId, $plan->columns, $sources, $plan->timezone, $plan->metadata),
+            new ReportPlan($plan->reportId, $plan->columns, $sources, $plan->timezone(), $plan->metadata),
             new StoreTarget(new InMemoryFileStore(), 'reports/closed.jsonl'),
             new FormatterRegistry(),
             new ExportControl(),
@@ -239,6 +239,6 @@ final class JsonlExporterTest extends TestCase
     {
         $plan = $this->plan([]);
 
-        return new ReportPlan($plan->reportId, $plan->columns, $sources, $plan->timezone, $plan->metadata);
+        return new ReportPlan($plan->reportId, $plan->columns, $sources, $plan->timezone(), $plan->metadata);
     }
 }

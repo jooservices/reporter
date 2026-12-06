@@ -4,12 +4,14 @@
 
 ```php
 use JOOservices\Reporter\Target\FileTarget;
+use JOOservices\Reporter\Target\MemoryTarget;
 use JOOservices\Reporter\Target\StoreTarget;
 use JOOservices\Reporter\Target\StreamTarget;
 
 $toDisk = new FileTarget('/var/reports/november.csv');
 $toCaller = new StreamTarget($stream);          // the caller owns it and closes it
 $toStore = new StoreTarget($store, 'reports/november.csv');
+$toMemory = new MemoryTarget();                 // the bytes, in this process
 ```
 
 | Target | Seekable | Published by | Use it for |
@@ -17,6 +19,54 @@ $toStore = new StoreTarget($store, 'reports/november.csv');
 | `FileTarget` | yes | the package, atomically | a file on this machine |
 | `StreamTarget` | only if the stream is | the caller | `php://output`, a socket, a pipe |
 | `StoreTarget` | yes | your `FileStore` | object storage, a CDN, a test double |
+| `MemoryTarget` | yes | the package, on completion | an HTTP download, a mail attachment, a test |
+
+## Keeping the artifact in memory
+
+```php
+// runnable
+use JOOservices\Reporter\Exporter\Format\Csv\CsvExporter;
+use JOOservices\Reporter\ExportRequest;
+use JOOservices\Reporter\Format;
+use JOOservices\Reporter\Report\Column;
+use JOOservices\Reporter\Report\ReportDefinition;
+use JOOservices\Reporter\Report\ReportInput;
+use JOOservices\Reporter\Report\ReportPlan;
+use JOOservices\Reporter\Report\Source\ArrayRowSourceFactory;
+use JOOservices\Reporter\Reporter;
+use JOOservices\Reporter\Target\MemoryTarget;
+
+final class Visits implements ReportDefinition
+{
+    public function id(): string
+    {
+        return 'visits';
+    }
+
+    public function plan(ReportInput $input): ReportPlan
+    {
+        return new ReportPlan($this->id(), [new Column('clinic', 'Clinic')], new ArrayRowSourceFactory($input->rows()));
+    }
+}
+
+$service = Reporter::create()->withReport(new Visits())->withExporter(new CsvExporter())->build();
+
+$target = new MemoryTarget();
+$result = $service->export(
+    new ExportRequest('visits', ReportInput::ofRows([['clinic' => 'Clinic A']]), Format::CSV),
+    $target,
+);
+
+echo $target->artifact();                  // the complete artifact, as a string
+printf("%d bytes, sha256 %s\n", $result->file->bytes, (string) $result->file->checksum);
+```
+
+It follows the same rule as every other destination: nothing is readable until the export finished,
+and a failed export leaves nothing. `hasArtifact()` answers whether there is anything to read;
+`artifact()` on an export that failed is a `StoreException`, not a partial document.
+
+The whole artifact is held in memory, so this is for what a person downloads, not for the
+million-row export — that one belongs in a file or in a stream the caller owns.
 
 A format that must seek — every spreadsheet and every PDF — refuses a non-seekable stream before the
 row source opens.

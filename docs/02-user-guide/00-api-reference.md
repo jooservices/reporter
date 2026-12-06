@@ -4,6 +4,15 @@ Everything a consumer touches, and what each type promises. Signatures are the o
 change to any of them is a change to this page, and the suite is the proof that the behaviour
 described here is the behaviour shipped.
 
+## Building the service
+
+| Type | What it is |
+|---|---|
+| `Reporter::create()` | a builder: `withReport(...)`, `withExporter(...)`, `withFormatter(string $id, ValueFormatter)`, `inTimezone(DateTimeZone)`, `watchedBy(ExportObserver)`, `build(): ReportService` |
+
+It composes the registries and the planner and nothing else, so an application with its own
+container can build them itself and reach the same service.
+
 ## The service
 
 ```text
@@ -35,7 +44,7 @@ Asking an input for the wrong shape — `rows()` on an object input, or the reve
 | Type | Contract |
 |---|---|
 | `ReportDefinition` | `id(): string` and `plan(ReportInput $input): ReportPlan` |
-| `ReportPlan(string $reportId, array $columns, RowSourceFactory $rowSource, DateTimeZone $timezone, array $metadata = [])` | the columns, where the rows come from, the timezone every moment is rendered in, and free metadata a format may read |
+| `ReportPlan(string $reportId, array $columns, RowSourceFactory $rowSource, ?DateTimeZone $timezone = null, array $metadata = [])` | the columns, where the rows come from, the timezone every moment is rendered in, and free metadata a format may read. A plan that names no timezone is placed in the application's by the planner; `timezone()` returns it, and says so instead of guessing if the plan was never placed in one |
 | `Column(string $key, string $header, ColumnType $type = ColumnType::Text, ?string $formatterId = null)` | one column; the formatter is named, never a closure |
 | `ColumnType` | `Text`, `Integer`, `Decimal`, `Boolean`, `Date`, `DateTime` |
 
@@ -69,6 +78,7 @@ The source is opened once, consumed once, and closed in a `finally`.
 | `FileTarget(string $path)` | writes beside the path and moves it into place when the export is complete |
 | `StreamTarget($stream)` | writes into a stream the caller owns and closes |
 | `StoreTarget(FileStore $store, string $key)` | hands publication to a consumer's store |
+| `MemoryTarget()` | keeps the artifact in this process: `artifact(): string`, `hasArtifact(): bool` |
 | `FileStore` | `openStream(string $key)`, `commit(string $key, int $bytes, string $contentType): FileResult`, `publish(string $key, string $stagedPath): FileResult`, `discard(string $key): void` |
 
 ## Control and diagnostics

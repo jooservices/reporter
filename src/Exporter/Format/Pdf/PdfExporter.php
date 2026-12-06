@@ -132,7 +132,7 @@ final readonly class PdfExporter implements Exporter
     {
         $variables = $plan->metadata;
         $variables['report'] = $plan->reportId;
-        $variables['timezone'] = $plan->timezone->getName();
+        $variables['timezone'] = $plan->timezone()->getName();
 
         return $variables;
     }

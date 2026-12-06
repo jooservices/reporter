@@ -90,7 +90,7 @@ final class SpreadsheetExporterTest extends TestCase
 
         (new SpreadsheetExporter(Format::XLSX, new FakeSpreadsheetEngine(maxRowsPerSheet: 10, maxCellLength: 50)))
             ->export(
-                new ReportPlan($plan->reportId, $plan->columns, $sources, $plan->timezone, $plan->metadata),
+                new ReportPlan($plan->reportId, $plan->columns, $sources, $plan->timezone(), $plan->metadata),
                 new StoreTarget(new InMemoryFileStore(), 'reports/closed.xlsx'),
                 new FormatterRegistry(),
                 new ExportControl(),
@@ -229,7 +229,7 @@ final class SpreadsheetExporterTest extends TestCase
 
         try {
             (new SpreadsheetExporter(Format::XLSX, $engine))->export(
-                new ReportPlan($plan->reportId, $plan->columns, $sources, $plan->timezone, $plan->metadata),
+                new ReportPlan($plan->reportId, $plan->columns, $sources, $plan->timezone(), $plan->metadata),
                 new StoreTarget($store, 'reports/failed.xlsx'),
                 new FormatterRegistry(),
                 new ExportControl(),

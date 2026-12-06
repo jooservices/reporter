@@ -4,20 +4,16 @@ One file, no framework, no database: a report definition, a service, an export.
 
 ```php
 // runnable
-use JOOservices\Reporter\Exporter\ExporterRegistry;
 use JOOservices\Reporter\Exporter\Format\Csv\CsvExporter;
 use JOOservices\Reporter\ExportRequest;
 use JOOservices\Reporter\Format;
-use JOOservices\Reporter\Formatter\FormatterRegistry;
-use JOOservices\Reporter\Planner;
 use JOOservices\Reporter\Report\Column;
 use JOOservices\Reporter\Report\ColumnType;
 use JOOservices\Reporter\Report\ReportDefinition;
 use JOOservices\Reporter\Report\ReportInput;
 use JOOservices\Reporter\Report\ReportPlan;
-use JOOservices\Reporter\Report\ReportRegistry;
 use JOOservices\Reporter\Report\Source\ArrayRowSourceFactory;
-use JOOservices\Reporter\ReportService;
+use JOOservices\Reporter\Reporter;
 use JOOservices\Reporter\Target\FileTarget;
 
 // 1. A report says which columns exist and where its rows come from.
@@ -38,22 +34,16 @@ final class DepartmentHeadcount implements ReportDefinition
                 new Column('payroll', 'Monthly payroll', ColumnType::Decimal),
             ],
             new ArrayRowSourceFactory($input->rows()),
-            new DateTimeZone('Asia/Ho_Chi_Minh'),
         );
     }
 }
 
-// 2. The service is built once, from registries.
-$formatters = new FormatterRegistry();
-$service = new ReportService(
-    new Planner(
-        new ReportRegistry([new DepartmentHeadcount()]),
-        new ExporterRegistry([new CsvExporter()]),
-        $formatters,
-        new DateTimeZone('Asia/Ho_Chi_Minh'),
-    ),
-    $formatters,
-);
+// 2. The service is built once.
+$service = Reporter::create()
+    ->withReport(new DepartmentHeadcount())
+    ->withExporter(new CsvExporter())
+    ->inTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))
+    ->build();
 
 // 3. An export names the report, its input, the format and where the artifact goes.
 $path = sys_get_temp_dir() . '/department-headcount.csv';
@@ -92,13 +82,42 @@ because a decimal column carries a string, never a float; and the file appeared 
 all, because it was written beside the destination and moved into place only when the export
 finished.
 
+The report named no timezone, so it is rendered in the one the service was built with. A report
+that must always be read in a particular timezone names it in its own plan, and nothing overrides
+it.
+
+## Building the service by hand
+
+The builder composes the registries; an application with its own container can build them itself and
+reach exactly the same service.
+
+```php
+use DateTimeZone;
+use JOOservices\Reporter\Exporter\ExporterRegistry;
+use JOOservices\Reporter\Exporter\Format\Csv\CsvExporter;
+use JOOservices\Reporter\Formatter\FormatterRegistry;
+use JOOservices\Reporter\Planner;
+use JOOservices\Reporter\Report\ReportRegistry;
+use JOOservices\Reporter\ReportService;
+
+$formatters = new FormatterRegistry();
+$service = new ReportService(
+    new Planner(
+        new ReportRegistry([new DepartmentHeadcount()]),
+        new ExporterRegistry([new CsvExporter()]),
+        $formatters,
+        new DateTimeZone('Asia/Ho_Chi_Minh'),
+    ),
+    $formatters,
+);
+```
+
 ## The same export, other formats
 
 Register the exporter you need and change the format in the request. Nothing else moves.
 
 ```php
 use JOOservices\Reporter\Exporter\Engine\Spreadsheet\OpenSpoutEngine;
-use JOOservices\Reporter\Exporter\ExporterRegistry;
 use JOOservices\Reporter\Exporter\Format\Csv\CsvExporter;
 use JOOservices\Reporter\Exporter\Format\Jsonl\JsonlExporter;
 use JOOservices\Reporter\Exporter\Format\Spreadsheet\SpreadsheetExporter;

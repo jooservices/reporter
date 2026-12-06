@@ -8,6 +8,15 @@ Every notable change to `jooservices/reporter`. The format follows
 
 ### Added
 
+- `Reporter::create()`, a builder that reaches a working service in one expression, with the
+  registries still available for an application that builds its own.
+- `MemoryTarget`, a destination that keeps the artifact in this process for a download, an
+  attachment or a test, with the same publication rule as a file.
+- `LoggerObserver`, which writes the life of an export to any PSR-3 logger and never a value from a
+  row.
+- A report may leave its timezone unstated: the planner places it in the application's, and a report
+  that names one keeps it.
+
 - CSV and JSON Lines exporters with a documented output contract, verified against independent
   readers.
 - Lazy row sources: an export reads a database cursor or a generator once, closes it on every path,

@@ -219,7 +219,7 @@ final class PdfExporterTest extends TestCase
 
         try {
             $exporter->export(
-                new ReportPlan($plan->reportId, $plan->columns, $sources, $plan->timezone, $plan->metadata),
+                new ReportPlan($plan->reportId, $plan->columns, $sources, $plan->timezone(), $plan->metadata),
                 new StoreTarget(new InMemoryFileStore(), 'reports/report.pdf'),
                 new FormatterRegistry(),
                 new ExportControl(),

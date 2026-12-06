@@ -105,7 +105,7 @@ final readonly class TemplateWorkbookExporter implements Exporter
     {
         $available = $plan->metadata;
         $available['report'] = $plan->reportId;
-        $available['timezone'] = $plan->timezone->getName();
+        $available['timezone'] = $plan->timezone()->getName();
         $available['columns'] = implode(', ', $plan->headers());
 
         $missing = array_diff($declared, array_keys($available));

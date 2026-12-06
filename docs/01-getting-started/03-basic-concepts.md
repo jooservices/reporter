@@ -17,7 +17,8 @@ input. The plan carries the columns, the row source factory, the timezone and fr
 format may read (which template to draw, which engine to use, a title, a period).
 
 A report knows nothing about formats. The same definition is exported to CSV, to a workbook and to a
-PDF without changing a line.
+PDF without changing a line. It need not name a timezone either: one that does not is rendered in
+the timezone the service was built with, and one that does keeps its own.
 
 ## 2. The row source
 
@@ -60,6 +61,7 @@ Where the artifact goes:
 | `FileTarget` | a path on this machine; written beside the destination and moved into place |
 | `StreamTarget` | a stream the caller owns and closes, such as `php://output` |
 | `StoreTarget` | a `FileStore` the consumer wrote: object storage, a CDN, a test double |
+| `MemoryTarget` | the bytes, in this process: a download, an attachment, a test |
 
 A failed export publishes nothing, whichever target it was given.
 
