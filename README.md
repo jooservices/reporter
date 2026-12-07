@@ -67,20 +67,16 @@ renderer. An engine that is not installed is refused with a typed failure, never
 
 ```php
 // runnable
-use JOOservices\Reporter\Exporter\ExporterRegistry;
 use JOOservices\Reporter\Exporter\Format\Csv\CsvExporter;
 use JOOservices\Reporter\ExportRequest;
 use JOOservices\Reporter\Format;
-use JOOservices\Reporter\Formatter\FormatterRegistry;
-use JOOservices\Reporter\Planner;
 use JOOservices\Reporter\Report\Column;
 use JOOservices\Reporter\Report\ColumnType;
 use JOOservices\Reporter\Report\ReportDefinition;
 use JOOservices\Reporter\Report\ReportInput;
 use JOOservices\Reporter\Report\ReportPlan;
-use JOOservices\Reporter\Report\ReportRegistry;
 use JOOservices\Reporter\Report\Source\ArrayRowSourceFactory;
-use JOOservices\Reporter\ReportService;
+use JOOservices\Reporter\Reporter;
 use JOOservices\Reporter\Target\FileTarget;
 
 final class Headcount implements ReportDefinition
@@ -100,21 +96,15 @@ final class Headcount implements ReportDefinition
                 new Column('payroll', 'Monthly payroll', ColumnType::Decimal),
             ],
             new ArrayRowSourceFactory($input->rows()),
-            new DateTimeZone('Asia/Ho_Chi_Minh'),
         );
     }
 }
 
-$formatters = new FormatterRegistry();
-$service = new ReportService(
-    new Planner(
-        new ReportRegistry([new Headcount()]),
-        new ExporterRegistry([new CsvExporter()]),
-        $formatters,
-        new DateTimeZone('Asia/Ho_Chi_Minh'),
-    ),
-    $formatters,
-);
+$service = Reporter::create()
+    ->withReport(new Headcount())
+    ->withExporter(new CsvExporter())
+    ->inTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))
+    ->build();
 
 $path = sys_get_temp_dir() . '/headcount.csv';
 $result = $service->export(
@@ -141,6 +131,7 @@ unlink($path);
 | **No formula injection** | a value a spreadsheet would evaluate is written as text, and the count is reported; headers are never altered |
 | **Diagnostics without data** | duration, rows, bytes, stages and the engine, with no value from a row — safe to log |
 | **Replaceable everywhere** | report, row source, formatter, exporter, engine, template, target and store are ports resolved by id |
+| **Short to wire, and no magic** | `Reporter::create()->withReport(...)->withExporter(...)->build()`, or build the registries yourself and reach the same service |
 
 ## Try the real thing
 

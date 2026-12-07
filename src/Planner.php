@@ -38,7 +38,9 @@ final readonly class Planner
 
         $this->refuseUnsupported($request, $target, $exporter);
 
-        $plan = $definition->plan($request->input);
+        // A report that named no timezone is placed in the application's, so an application states
+        // it once in its wiring instead of in every report it owns.
+        $plan = $definition->plan($request->input)->inTimezone($this->defaultTimezone);
 
         if ($plan->reportId !== $request->reportId) {
             throw new ConfigurationException('A report definition returned a plan for another report.', [

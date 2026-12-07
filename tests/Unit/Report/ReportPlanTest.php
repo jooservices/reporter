@@ -130,4 +130,40 @@ final class ReportPlanTest extends TestCase
 
         self::assertSame([null], $plan->normalizeRow(['note' => null]));
     }
+
+    public function testAReportThatNamesNoTimezoneIsPlacedInTheApplicationsOne(): void
+    {
+        $plan = new ReportPlan('simple', [new Column('a', 'A')], new ArrayRowSourceFactory([]));
+        $placed = $plan->inTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'));
+
+        self::assertSame('Asia/Ho_Chi_Minh', $placed->timezone()->getName());
+    }
+
+    public function testAReportThatNamesItsOwnTimezoneKeepsIt(): void
+    {
+        $plan = new ReportPlan(
+            'simple',
+            [new Column('a', 'A')],
+            new ArrayRowSourceFactory([]),
+            new DateTimeZone('Europe/Berlin'),
+        );
+
+        self::assertSame(
+            'Europe/Berlin',
+            $plan->inTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->timezone()->getName(),
+            'an application default never overrides a report that decided for itself',
+        );
+    }
+
+    public function testAPlanUsedWithoutATimezoneSaysSoInsteadOfGuessing(): void
+    {
+        $plan = new ReportPlan('simple', [new Column('a', 'A')], new ArrayRowSourceFactory([]));
+
+        try {
+            $plan->timezone();
+            self::fail('a plan with no timezone cannot render a moment');
+        } catch (ConfigurationException $failure) {
+            self::assertSame(['report' => 'simple'], $failure->context());
+        }
+    }
 }

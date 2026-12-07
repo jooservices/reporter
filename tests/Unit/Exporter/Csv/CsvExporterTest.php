@@ -259,7 +259,7 @@ final class CsvExporterTest extends TestCase
     {
         $plan = $this->plan([]);
 
-        return new ReportPlan($plan->reportId, $plan->columns, $sources, $plan->timezone, $plan->metadata);
+        return new ReportPlan($plan->reportId, $plan->columns, $sources, $plan->timezone(), $plan->metadata);
     }
 
     /**
@@ -273,6 +273,6 @@ final class CsvExporterTest extends TestCase
             return $plan;
         }
 
-        return new ReportPlan($plan->reportId, $plan->columns, $sources, $plan->timezone, $plan->metadata);
+        return new ReportPlan($plan->reportId, $plan->columns, $sources, $plan->timezone(), $plan->metadata);
     }
 }

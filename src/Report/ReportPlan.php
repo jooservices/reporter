@@ -26,7 +26,7 @@ final readonly class ReportPlan
         public string $reportId,
         array $columns,
         public RowSourceFactory $rowSource,
-        public DateTimeZone $timezone,
+        private ?DateTimeZone $timezone = null,
         public array $metadata = [],
     ) {
         if ($reportId === '') {
@@ -54,6 +54,31 @@ final readonly class ReportPlan
      * The same plan with the template and engine the request asked for recorded in its metadata, so
      * an exporter that needs them reads them from the plan and never from the request.
      */
+    /**
+     * The timezone every moment in this report is rendered in. A report that names one keeps it; a
+     * report that does not is placed in the application's timezone by the planner, so an
+     * application states it once instead of in every report.
+     */
+    public function timezone(): DateTimeZone
+    {
+        return $this->timezone ?? throw new ConfigurationException(
+            'This plan has not been placed in a timezone.',
+            ['report' => $this->reportId],
+        );
+    }
+
+    /**
+     * The same plan in the given timezone, unless the report already named one.
+     */
+    public function inTimezone(DateTimeZone $timezone): self
+    {
+        if ($this->timezone instanceof DateTimeZone) {
+            return $this;
+        }
+
+        return new self($this->reportId, $this->columns, $this->rowSource, $timezone, $this->metadata);
+    }
+
     public function selecting(?string $templateId, ?string $engineId): self
     {
         $metadata = $this->metadata;
@@ -128,7 +153,7 @@ final readonly class ReportPlan
                 ]);
             }
 
-            $values[] = $column->type->normalize($row[$column->key], $column->key, $this->timezone);
+            $values[] = $column->type->normalize($row[$column->key], $column->key, $this->timezone());
         }
 
         return $values;

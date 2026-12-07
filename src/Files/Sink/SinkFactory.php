@@ -7,6 +7,7 @@ namespace JOOservices\Reporter\Files\Sink;
 use JOOservices\Reporter\Exception\ConfigurationException;
 use JOOservices\Reporter\Files\LocalFileStore;
 use JOOservices\Reporter\Target\FileTarget;
+use JOOservices\Reporter\Target\MemoryTarget;
 use JOOservices\Reporter\Target\StoreTarget;
 use JOOservices\Reporter\Target\StreamTarget;
 use JOOservices\Reporter\Target\Target;
@@ -29,6 +30,10 @@ final readonly class SinkFactory
 
         if ($target instanceof StreamTarget) {
             return new StreamSink($target);
+        }
+
+        if ($target instanceof MemoryTarget) {
+            return new MemorySink($target);
         }
 
         throw new ConfigurationException('This kind of destination has no sink.', [
