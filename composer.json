@@ -32,12 +32,14 @@
         "ext-mbstring": "*"
     },
     "require-dev": {
+        "captainhook/captainhook": "^5.24",
         "dompdf/dompdf": "^3.1",
         "illuminate/container": "^12 || ^13",
         "infection/infection": "^0.35",
         "nyholm/psr7": "^1.8",
         "openspout/openspout": "^5.15",
         "phalcon/phalcon": "^6.0",
+        "phpbench/phpbench": "^1.4",
         "phpmd/phpmd": "^3.0",
         "phpoffice/phpspreadsheet": "^5.12",
         "phpstan/phpstan": "^2.0",
@@ -106,6 +108,8 @@
         "golden": "tools/build-golden-fixtures check",
         "golden:pdf": "tools/build-golden-pdf check",
         "covers": "tools/build-cover-snapshots check",
-        "scan": "tools/scan"
+        "scan": "tools/scan",
+        "bench": "phpbench run bench --progress=none --report=aggregate",
+        "hooks": "captainhook install --only-enabled --force --skip-existing"
     }
 }

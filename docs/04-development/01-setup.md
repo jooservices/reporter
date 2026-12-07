@@ -58,6 +58,17 @@ Each builds its image when the definition changed, attaches the database and the
 name, and runs `tools/matrix-run` inside. This is the same chain CI runs, so a green matrix here
 means a green matrix there.
 
+## The git hooks
+
+```bash
+make hooks
+```
+
+It installs three: `composer lint` and the documentation check before a commit, the requirement map
+and the suites before a push, and the project's commit message rule — `type(scope): Subject
+(JRPT-123)`, the same one CI enforces, so a message is rejected on this machine instead of after the
+push.
+
 ## The scanners
 
 ```bash

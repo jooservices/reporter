@@ -1,4 +1,4 @@
-.PHONY: precheck verify validate lint test test-coverage coverage-check mutation traceability smoke fixtures golden golden-pdf covers renderer scan docs
+.PHONY: precheck verify validate lint test test-coverage coverage-check mutation traceability smoke fixtures golden golden-pdf covers renderer scan docs bench hooks
 
 precheck: validate lint docs fixtures test
 
@@ -54,6 +54,16 @@ fixtures:
 # Starts the PDF renderer the high-fidelity path uses, with the fonts the templates declare.
 renderer:
 	tools/gotenberg up
+
+# The streaming path, measured. The times are printed; what is asserted is that memory does not
+# grow with the row count, at two sizes an order of magnitude apart.
+bench:
+	vendor/bin/phpbench run bench --progress=none --report=aggregate
+
+# Installs the git hooks: lint and the documentation check before a commit, the requirement map and
+# the suites before a push, and the project's commit message rule.
+hooks:
+	vendor/bin/captainhook install --only-enabled --force --skip-existing
 
 # The security and workflow scanners, each in its own pinned container: the same run locally and in
 # CI. Needs the network the first time, to pull the images and the Semgrep ruleset.

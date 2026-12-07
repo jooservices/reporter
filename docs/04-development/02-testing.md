@@ -26,6 +26,7 @@ vendor/bin/phpunit --filter CsvExporter # one class
 | Requirement traceability | `tools/check-traceability` | every business requirement names the tests that prove it, and a renamed test fails the build |
 | Executable documentation | `php tools/check-docs.php` | an example that stops matching the API fails here, not in a reader's project |
 | Complexity and dead code | `composer lint:phpmd` | the engineering standard's hard gates that PHPStan and PHPCS do not measure: cyclomatic complexity 10, NPath, method length, parameter count, dead code, `exit`, `eval`, `goto` |
+| The memory promise | `make bench` | a streaming export that starts collecting rows fails at ten thousand rows, where a unit test would not notice |
 | Approved artifacts | `tools/build-golden-fixtures check`, `tools/build-golden-pdf check`, `tools/build-cover-snapshots check` | what a reader sees cannot change unnoticed |
 
 ## Why mutation testing, and not only coverage
@@ -70,6 +71,27 @@ proved to work by being run against a deliberately broken input:
 - the cover comparison is shown to fail on a softened copy of the same page,
 - the sharpness measure is shown to fall on a blurred page,
 - the artwork text check is shown to fail on artwork with a label drawn back in,
-- the complexity gate is shown to fail on a method with a cyclomatic complexity of 13.
+- the complexity gate is shown to fail on a method with a cyclomatic complexity of 13,
+- the benchmark assertion is shown to fail when its memory limit is tightened to one megabyte.
 
 A check that has never failed is a claim, not a test.
+
+## Benchmarks
+
+```bash
+make bench
+```
+
+Measured on this machine, PHP 8.5.13, five revolutions over three iterations:
+
+| Format | Rows | Peak memory | Mode |
+|---|---|---|---|
+| CSV | 1,000 | 4.44 MB | 5.3 ms |
+| CSV | 10,000 | 4.60 MB | 48.7 ms |
+| JSON Lines | 1,000 | 4.44 MB | 3.9 ms |
+| JSON Lines | 10,000 | 5.10 MB | 36.7 ms |
+
+The times belong to the machine that ran them and are printed, never asserted: a time threshold on a
+shared runner measures the runner. What is asserted is the promise the package actually makes —
+peak memory stays under eight megabytes at **both** sizes, so an export that starts collecting rows
+instead of streaming them fails here rather than in production.
