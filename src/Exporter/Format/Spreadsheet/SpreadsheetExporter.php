@@ -65,11 +65,14 @@ final readonly class SpreadsheetExporter implements Exporter
         $cells = new CellPolicy($this->options->sanitizeFormulas);
         $staged = $this->stagedPath();
         $perSheet = $this->engine->maxRowsPerSheet($this->formatId);
+        $totals = new ColumnTotals($plan->columns);
         $source = $plan->rowSource->create();
         $read = 0;
         $written = 0;
         $sheets = 1;
 
+        $this->refuseUnsupportedPresentation();
+        $this->engine->present($this->options->presentation);
         $this->engine->open($staged, $this->formatId, $this->sheetName($sheets));
 
         try {
@@ -85,11 +88,14 @@ final readonly class SpreadsheetExporter implements Exporter
                     $rowsOnSheet = 1;
                 }
 
-                $this->engine->writeRow($this->cells($plan, $row, $formatters, $cells));
+                $values = $this->cells($plan, $row, $formatters, $cells);
+                $totals->add($values);
+                $this->engine->writeRow($values);
                 ++$written;
                 ++$rowsOnSheet;
             }
 
+            $this->writeTotals($totals);
             $this->engine->close();
         } catch (Throwable $failure) {
             $source->close();
@@ -105,6 +111,42 @@ final readonly class SpreadsheetExporter implements Exporter
             new RowCounts(read: $read, accepted: $written, written: $written),
             $cells->sanitizedCells(),
         );
+    }
+
+    /**
+     * Writes the totals row, when the caller asked for one and the report has a column to total.
+     * It is written on the last sheet, after the rows it sums, and it is not counted as a row of
+     * the report: a reader can tell a total from a record, and so can a caller reading the counts.
+     */
+    private function writeTotals(ColumnTotals $totals): void
+    {
+        $label = $this->options->totalsLabel;
+
+        if ($label === null || !$totals->wanted()) {
+            return;
+        }
+
+        $this->engine->writeRow($totals->row($label));
+    }
+
+    /**
+     * A sheet that cannot keep its header in view is said so, rather than written and left to
+     * scroll away under a reader who was told it would not.
+     */
+    private function refuseUnsupportedPresentation(): void
+    {
+        if (!$this->options->presentation->freezeHeader) {
+            return;
+        }
+
+        if ($this->engine->supportsFrozenHeader($this->formatId)) {
+            return;
+        }
+
+        throw new CapabilityException('This format cannot keep its header row in view.', [
+            'format' => $this->formatId,
+            'engine' => $this->engine->id(),
+        ]);
     }
 
     /**

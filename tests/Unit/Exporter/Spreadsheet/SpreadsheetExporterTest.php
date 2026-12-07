@@ -9,6 +9,7 @@ use JOOservices\Reporter\Control\ExportControl;
 use JOOservices\Reporter\Exception\CapabilityException;
 use JOOservices\Reporter\Exception\MappingException;
 use JOOservices\Reporter\Exception\RowSourceException;
+use JOOservices\Reporter\Exporter\Format\Spreadsheet\SheetPresentation;
 use JOOservices\Reporter\Exporter\Format\Spreadsheet\SpreadsheetExporter;
 use JOOservices\Reporter\Exporter\Format\Spreadsheet\SpreadsheetOptions;
 use JOOservices\Reporter\Format;
@@ -311,5 +312,83 @@ final class SpreadsheetExporterTest extends TestCase
     private function plan(array $rows): ReportPlan
     {
         return (new UnicodeReport())->plan(ReportInput::ofRows($rows));
+    }
+
+    public function testEndsTheWorkbookWithTheTotalsRowWhenOneWasAskedFor(): void
+    {
+        $engine = new FakeSpreadsheetEngine();
+        $exporter = new SpreadsheetExporter(
+            Format::XLSX,
+            $engine,
+            new SpreadsheetOptions(totalsLabel: 'Tổng'),
+        );
+
+        $outcome = $exporter->export(
+            $this->plan([
+                ['department' => 'Nội', 'note' => 'a', 'people' => 18],
+                ['department' => 'Nhi', 'note' => 'b', 'people' => 11],
+            ]),
+            new StoreTarget(new InMemoryFileStore(), 'reports/report.xlsx'),
+            new FormatterRegistry(),
+            new ExportControl(),
+        );
+
+        self::assertSame(['Tổng', null, '29'], $engine->rows[count($engine->rows) - 1]);
+        self::assertSame(2, $outcome->rows->written, 'a total is not a row of the report');
+    }
+
+    public function testWritesNoTotalsRowWhenNobodyAskedForOne(): void
+    {
+        $engine = new FakeSpreadsheetEngine();
+
+        (new SpreadsheetExporter(Format::XLSX, $engine, new SpreadsheetOptions()))->export(
+            $this->plan([['department' => 'Nội', 'note' => 'a', 'people' => 1]]),
+            new StoreTarget(new InMemoryFileStore(), 'reports/report.xlsx'),
+            new FormatterRegistry(),
+            new ExportControl(),
+        );
+
+        self::assertCount(2, $engine->rows, 'the header and one row, and nothing after them');
+    }
+
+    public function testTellsTheEngineHowTheSheetShouldLookBeforeItOpensOne(): void
+    {
+        $engine = new FakeSpreadsheetEngine();
+        $presentation = new SheetPresentation([1 => 32.0, 3 => 14.5], freezeHeader: true);
+
+        (new SpreadsheetExporter(Format::XLSX, $engine, new SpreadsheetOptions(presentation: $presentation)))
+            ->export(
+                $this->plan([['department' => 'a', 'note' => 'b', 'people' => 1]]),
+                new StoreTarget(new InMemoryFileStore(), 'reports/report.xlsx'),
+                new FormatterRegistry(),
+                new ExportControl(),
+            );
+
+        self::assertSame($presentation, $engine->presentation);
+    }
+
+    public function testRefusesAFrozenHeaderTheFormatCannotKeep(): void
+    {
+        $engine = new FakeSpreadsheetEngine();
+        $engine->freezesHeaderFor = Format::XLSX;
+
+        $exporter = new SpreadsheetExporter(
+            Format::ODS,
+            $engine,
+            new SpreadsheetOptions(presentation: new SheetPresentation(freezeHeader: true)),
+        );
+
+        try {
+            $exporter->export(
+                $this->plan([['department' => 'a', 'note' => 'b', 'people' => 1]]),
+                new StoreTarget(new InMemoryFileStore(), 'reports/report.ods'),
+                new FormatterRegistry(),
+                new ExportControl(),
+            );
+            self::fail('a header that cannot be frozen must be refused, not quietly dropped');
+        } catch (CapabilityException $failure) {
+            self::assertSame(['format' => 'ods', 'engine' => 'fake'], $failure->context());
+            self::assertSame([], $engine->rows, 'nothing is written for an export that is refused');
+        }
     }
 }

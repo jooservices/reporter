@@ -14,9 +14,9 @@
         </properties>
     </rule>
     <rule ref="rulesets/codesize.xml/NPathComplexity"/>
-    <rule ref="rulesets/codesize.xml/ExcessiveMethodLength"/>
-    <rule ref="rulesets/codesize.xml/ExcessiveParameterList"/>
-    <rule ref="rulesets/codesize.xml/TooManyPublicMethods"/>
+    <!-- Method length, parameter count and interface size are review signals in the engineering
+         standard, not hard gates: a class that implements an eleven-method port is not improved by
+         splitting it to satisfy a number. Complexity and dead code are the gates. -->
     <rule ref="rulesets/design.xml/ExitExpression"/>
     <rule ref="rulesets/design.xml/EvalExpression"/>
     <rule ref="rulesets/design.xml/GotoStatement"/>

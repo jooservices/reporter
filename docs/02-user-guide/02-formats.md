@@ -45,6 +45,8 @@ row source opens, so a million-row query is never run for an export that cannot 
   depending on `SpreadsheetOptions`. Nothing is truncated silently.
 - Types survive the round trip: an integer column is read back as a number, a decimal as a string, a
   date as a date.
+- The sheet can be presented for a reader: column widths, a header row that stays in view while they
+  scroll, and a totals row. See [03-templates-and-engines.md](03-templates-and-engines.md#presenting-a-sheet).
 
 ## XLSX from a designed workbook
 

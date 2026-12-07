@@ -8,6 +8,9 @@ Every notable change to `jooservices/reporter`. The format follows
 
 ### Added
 
+- A workbook can be presented for the person who opens it: column widths, a header row that stays in
+  view while they scroll, and a totals row whose sums never pass through a float.
+
 - `Reporter::create()`, a builder that reaches a working service in one expression, with the
   registries still available for an application that builds its own.
 - `MemoryTarget`, a destination that keeps the artifact in this process for a download, an

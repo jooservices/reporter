@@ -98,6 +98,53 @@ Two rules that matter in print:
   named page with no margin. The high-fidelity engine is told to prefer the page size the CSS
   declares, so the service default never overrides the template.
 
+## Presenting a sheet
+
+A workbook a person opens needs more than the right values: twenty columns at the default width are
+unreadable, a header that scrolls away makes the tenth screen meaningless, and a finance report is
+usually read from its total upwards.
+
+```php
+use JOOservices\Reporter\Exporter\Engine\Spreadsheet\OpenSpoutEngine;
+use JOOservices\Reporter\Exporter\Format\Spreadsheet\SheetPresentation;
+use JOOservices\Reporter\Exporter\Format\Spreadsheet\SpreadsheetExporter;
+use JOOservices\Reporter\Exporter\Format\Spreadsheet\SpreadsheetOptions;
+use JOOservices\Reporter\Format;
+
+$exporter = new SpreadsheetExporter(
+    Format::XLSX,
+    new OpenSpoutEngine(),
+    new SpreadsheetOptions(
+        sheetName: 'Khám ngoại trú',
+        presentation: new SheetPresentation(
+            columnWidths: [1 => 36.0, 2 => 12.0],   // one-based column number to width
+            defaultColumnWidth: 18.0,                // every column that was not named
+            freezeHeader: true,                      // the header row stays in view
+        ),
+        totalsLabel: 'Tổng',                         // null, the default, writes no totals row
+    ),
+);
+```
+
+| Option | What it does |
+|---|---|
+| `columnWidths` | sets the width of the columns you name, one-based, in character units |
+| `defaultColumnWidth` | the width every other column gets |
+| `freezeHeader` | keeps the header row in view on **every** sheet, including the ones a long report continues on |
+| `totalsLabel` | writes one last row: the label in the first column and the sum under every integer and decimal column |
+
+Two rules worth knowing:
+
+- **A total is not a row of the report.** `RowCounts::written` counts the records, not the total, so
+  a caller comparing the artifact with its source still gets the same number.
+- **A total never passes through a float.** Each numeric column is summed as a whole number of the
+  smallest unit it has used, so a column of `0.1` and `0.2` totals `0.3`, and a column of money adds
+  up to the amount the database holds.
+
+Freezing is a format capability, not a wish: ODS has no sheet view in this engine, so asking to
+freeze a header there is a `CapabilityException` naming the format and the engine, raised before a
+row is read — never a sheet that quietly scrolls away.
+
 ## Designed workbooks
 
 The same split applies to spreadsheets: `TemplateWorkbookExporter` fills a designer's `.xlsx` through
