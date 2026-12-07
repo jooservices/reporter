@@ -69,14 +69,23 @@ final class ExportRequestTest extends TestCase
     {
         $request = new ExportRequest(
             'clinic-outpatient',
-            ReportInput::ofParameters(['period' => '2026-11', 'department' => 7, 'draft' => false]),
+            ReportInput::ofParameters([
+                'period' => '2026-11',
+                'department' => 7,
+                'draft' => false,
+                'ratio' => 1.0,
+                'missing' => null,
+            ]),
             Format::PDF,
             'outpatient',
             'gotenberg',
             ['locale' => 'vi_VN'],
         );
 
-        $carried = json_decode(json_encode($request->toArray(), JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR);
+        // JSON_PRESERVE_ZERO_FRACTION is part of the contract: without it 1.0 is written as 1 and
+        // the report reads an int where the caller queued a float.
+        $payload = json_encode($request->toArray(), JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION);
+        $carried = json_decode($payload, true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($carried);
 
         /** @var array<string, mixed> $carried */
@@ -87,7 +96,15 @@ final class ExportRequestTest extends TestCase
         self::assertSame(Format::PDF, $returned->formatId);
         self::assertSame('outpatient', $returned->templateId);
         self::assertSame('gotenberg', $returned->engineId);
-        self::assertSame(['period' => '2026-11', 'department' => 7, 'draft' => false], $returned->input->parameters);
+        self::assertSame(
+            ['period' => '2026-11', 'department' => 7, 'draft' => false, 'ratio' => 1.0, 'missing' => null],
+            $returned->input->parameters,
+        );
+        self::assertSame(
+            'float',
+            get_debug_type($returned->input->parameters['ratio']),
+            'a float queued is a float read back, not the int json_encode would have written',
+        );
         self::assertSame(['locale' => 'vi_VN'], $returned->options);
     }
 

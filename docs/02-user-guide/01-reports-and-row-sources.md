@@ -196,10 +196,12 @@ $request = new ExportRequest(
     'outpatient',
 );
 
-$payload = json_encode($request->toArray(), JSON_THROW_ON_ERROR);   // onto the queue
+// JSON_PRESERVE_ZERO_FRACTION matters: without it json_encode writes 1.0 as 1, and the parameter
+// a report reads back is an int where it queued a float.
+$payload = json_encode($request->toArray(), JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION);
 
 /** @var array<string, mixed> $carried */
-$carried = json_decode($payload, true, 512, JSON_THROW_ON_ERROR);   // and back off it
+$carried = json_decode($payload, true, 512, JSON_THROW_ON_ERROR);   // off the queue
 $again = ExportRequest::fromArray($carried);
 
 echo $again->reportId, ' ', $again->input->parameters['period'], PHP_EOL;
