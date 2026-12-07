@@ -33,7 +33,7 @@ runner's PHP, which is why a defect that only appears without a local `vendor/` 
 | `commitlint.yml` | pull request | every commit is `type(scope): Subject (JRPT-123)` |
 | `semantic-pr.yml` | pull request | the title follows the same rule |
 | `scorecard.yml` | push to develop, weekly | the OpenSSF supply-chain checks |
-| `link-check.yml` | documentation changes, weekly | every link in the documentation resolves |
+| `link-check.yml` | documentation changes, weekly | every link in the documentation resolves, except this repository's own release pages, which `.lycheeignore` excludes because the release that creates them is pushed after the changelog naming them |
 | `pr-labeler.yml`, `stale.yml` | pull request, daily | the review list stays readable |
 | `release.yml` | a pushed `v*.*.*` tag | see below |
 
