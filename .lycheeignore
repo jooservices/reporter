@@ -1,0 +1,7 @@
+# A link to one of this repository's own releases is created by the release itself. The tag can only
+# be pushed once the changelog that names the version is on develop, so while that change is still a
+# pull request the release page does not exist yet and the checker would read a correct link as rot.
+# Nothing is left unverified by this: release.yml publishes the release with `gh release --verify-tag`
+# on a tag it has proved is on a release branch, which is what makes these two links resolve.
+^https://github\.com/jooservices/reporter/releases/tag/v
+^https://github\.com/jooservices/reporter/compare/v
