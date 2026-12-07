@@ -173,7 +173,6 @@ make verify               # gates, suites, 100% line coverage per file, 100% mut
 tools/matrix php85        # the same chain in a container on PHP 8.5.13
 tools/matrix php86        # and on PHP 8.6.0
 tools/scan                # gitleaks, Semgrep, OSV, actionlint, zizmor, shellcheck, hadolint
-make bench                # the streaming path, with the memory promise asserted
 make hooks                # the same gates before every commit and push
 ```
 

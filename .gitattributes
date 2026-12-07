@@ -18,7 +18,6 @@ composer.lock binary
 /docs export-ignore
 /examples export-ignore
 /tests export-ignore
-/bench export-ignore
 /tools export-ignore
 .editorconfig export-ignore
 .gitattributes export-ignore
@@ -26,7 +25,6 @@ composer.lock binary
 Makefile export-ignore
 infection.json5 export-ignore
 captainhook.json export-ignore
-phpbench.json export-ignore
 phpcs.xml export-ignore
 phpmd.xml export-ignore
 phpstan.neon export-ignore

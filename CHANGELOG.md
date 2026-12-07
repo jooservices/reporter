@@ -8,9 +8,9 @@ Every notable change to `jooservices/reporter`. The format follows
 
 ### Added
 
-- A benchmark suite that asserts the memory promise at two sizes an order of magnitude apart, so an
-  export that stops streaming fails the build, and git hooks that run the same gates before a commit
-  and a push.
+- The memory promise is now a test: a streaming export is measured at a thousand and at ten thousand
+  rows, and an export that starts collecting rows fails the build. Git hooks run the same gates
+  before a commit and a push.
 
 - An export can be put on a queue: `ReportInput::ofParameters()` carries no rows and no object, and
   `ExportRequest::toArray()` / `fromArray()` write a request down and read it back, checking every

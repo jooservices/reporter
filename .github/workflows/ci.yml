@@ -56,8 +56,6 @@ jobs:
       - name: Documentation that runs
         run: php tools/check-docs.php
 
-      - name: The memory promise, at two sizes an order of magnitude apart
-        run: composer bench
 
   matrix:
     name: Runtime ${{ matrix.runtime }}
