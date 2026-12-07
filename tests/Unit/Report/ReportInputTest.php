@@ -38,7 +38,7 @@ final class ReportInputTest extends TestCase
             $input->rows();
             self::fail('rows() must not invent an empty report');
         } catch (MappingException $failure) {
-            self::assertSame(['given' => HeadcountDto::class], $failure->context());
+            self::assertSame(['carries' => HeadcountDto::class], $failure->context());
         }
     }
 
@@ -50,7 +50,36 @@ final class ReportInputTest extends TestCase
             $input->object();
             self::fail('object() must not invent a DTO');
         } catch (MappingException $failure) {
-            self::assertSame(['rows' => 2], $failure->context());
+            self::assertSame(['carries' => '2 rows'], $failure->context());
         }
+    }
+
+    public function testCarriesOnlyItsParametersWhenAReportFetchesItsOwnRows(): void
+    {
+        $input = ReportInput::ofParameters(['period' => '2026-11', 'department' => 7]);
+
+        self::assertTrue($input->isParametersOnly());
+        self::assertFalse($input->hasRows());
+        self::assertSame(['period' => '2026-11', 'department' => 7], $input->parameters);
+    }
+
+    public function testAnInputThatCarriesNothingSaysSoRatherThanLookingEmpty(): void
+    {
+        $input = ReportInput::ofParameters(['period' => '2026-11']);
+
+        foreach (['rows', 'object'] as $shape) {
+            try {
+                $shape === 'rows' ? $input->rows() : $input->object();
+                self::fail('an input with only parameters has no ' . $shape);
+            } catch (MappingException $failure) {
+                self::assertSame(['carries' => 'parameters only'], $failure->context());
+            }
+        }
+    }
+
+    public function testRowsAndObjectInputsKnowTheyCarryMoreThanParameters(): void
+    {
+        self::assertFalse(ReportInput::ofRows([])->isParametersOnly());
+        self::assertFalse(ReportInput::ofObject(new HeadcountDto('2026-11', []))->isParametersOnly());
     }
 }

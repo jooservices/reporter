@@ -69,6 +69,19 @@ $input = ReportInput::ofObject($monthlyStatement, ['period' => '2026-11']);
 Asking that input for `rows()` is a `MappingException`. A report that accepts an object maps it in
 `plan()` and builds whatever source it needs.
 
+### Only the parameters, and the report fetches its own rows
+
+```php
+use JOOservices\Reporter\Report\ReportInput;
+
+$input = ReportInput::ofParameters(['period' => '2026-11', 'department' => 7]);
+```
+
+This is the input a **queued** export carries: it holds no rows and no object, so the request it
+belongs to can be written down, put on a queue and read back. The report opens its own source from
+the parameters when it plans. Asking such an input for rows or for an object is a `MappingException`
+saying it carries parameters only.
+
 ### A cursor, read once
 
 This is the case the package exists for: a source far larger than memory.
@@ -164,3 +177,42 @@ $formatters = new FormatterRegistry(['amount' => new VietnameseAmount()]);
 
 The formatter sees the value **after** the column type normalised it, so it never has to guess what
 it was given.
+
+## Putting an export on a queue
+
+An `ExportRequest` whose input is its parameters is a value: it can be written down, carried by any
+queue and read back.
+
+```php
+// runnable
+use JOOservices\Reporter\ExportRequest;
+use JOOservices\Reporter\Format;
+use JOOservices\Reporter\Report\ReportInput;
+
+$request = new ExportRequest(
+    'clinic-outpatient',
+    ReportInput::ofParameters(['period' => '2026-11']),
+    Format::PDF,
+    'outpatient',
+);
+
+// JSON_PRESERVE_ZERO_FRACTION matters: without it json_encode writes 1.0 as 1, and the parameter
+// a report reads back is an int where it queued a float.
+$payload = json_encode($request->toArray(), JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION);
+
+/** @var array<string, mixed> $carried */
+$carried = json_decode($payload, true, 512, JSON_THROW_ON_ERROR);   // off the queue
+$again = ExportRequest::fromArray($carried);
+
+echo $again->reportId, ' ', $again->input->parameters['period'], PHP_EOL;
+```
+
+Two refusals keep that honest:
+
+- A request carrying **rows or an object** refuses to be written down. A payload with a million rows
+  in it is a worse queue message than the query that produced them, and an object cannot be trusted
+  to come back the same.
+- A payload read back is **checked, not trusted**: a missing report or format, a field of the wrong
+  type, an entry that is numbered rather than named, or anything that is not a scalar is a
+  `ConfigurationException` naming the field. What comes out of a queue was written by a process
+  nobody can see any more.

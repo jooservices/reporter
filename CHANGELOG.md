@@ -8,6 +8,10 @@ Every notable change to `jooservices/reporter`. The format follows
 
 ### Added
 
+- An export can be put on a queue: `ReportInput::ofParameters()` carries no rows and no object, and
+  `ExportRequest::toArray()` / `fromArray()` write a request down and read it back, checking every
+  field rather than trusting it.
+
 - A workbook can be presented for the person who opens it: column widths, a header row that stays in
   view while they scroll, and a totals row whose sums never pass through a float.
 
