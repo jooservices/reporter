@@ -20,9 +20,11 @@ No line is ticked from a report: each one is ticked from the output of its own c
 | 11 | Secrets | `scripts/tools/gitleaks` of the workspace | nothing found in the tree or its history |
 | 12 | Runtime matrix | `tools/matrix` | the gate chain green on both promised runtimes |
 | 13 | Clean consumer | `tools/clean-consumer-smoke` | the package installs and exports on a scratch project |
+| 14 | The documented install | `tools/clean-consumer-smoke vcs <version>` | a scratch project resolves that version from the public repository, installs it and exports |
 
-`make verify` runs 1 to 9 in one command. 10 to 13 are run separately because each needs the network,
-Docker or a scratch directory.
+`make verify` runs 1 to 9 in one command. 10 to 14 are run separately because each needs the network,
+Docker or a scratch directory. 14 can only pass once the version is pushed, so the release workflow
+runs it on the tag.
 
 ## 2. The runtimes the release promises
 
@@ -80,7 +82,7 @@ reviewed SQL oracle of each database, not with a value typed into a test.
 - [ ] `tools/clean-consumer-smoke` green
 - [ ] `docs/05-maintenance/01-traceability.md` covers every business requirement
 - [ ] `CHANGELOG.md` names the version, the date and what changed
-- [ ] the version in the tag matches the one the documentation installs
+- [ ] the version in the tag matches the one the documentation installs, proved by check 14 on the tag
 
 ## 7. What CI runs, and where
 

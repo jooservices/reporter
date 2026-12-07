@@ -1,35 +1,57 @@
 #!/usr/bin/env bash
 # Installs the package the way a consumer does - from a clean scratch project, through Composer -
 # then runs the documented example and checks the artifact it promises.
+#
+#   clean-consumer-smoke                 the working tree, as a path repository (the default)
+#   clean-consumer-smoke vcs '^1.0'      a published version, from the public git repository
+#
+# The second form is the install the documentation tells a consumer to run, so it can only pass once
+# the version it asks for is pushed: the release workflow runs it on the tag.
 set -euo pipefail
 
+source="${1:-path}"
+constraint="${2:-}"
 package_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 workspace="$(mktemp -d)"
 trap 'rm -rf "${workspace}"' EXIT
 
 cd "${workspace}"
 
+case "${source}" in
+    path)
+        repository="{ \"type\": \"path\", \"url\": \"${package_root}\", \"options\": { \"symlink\": false } }"
+        require='"jooservices/reporter": "*@dev"'
+        stability='"minimum-stability": "dev",'
+        ;;
+    vcs)
+        test -n "${constraint}" || { echo "FAILED: the vcs source needs a version constraint"; exit 1; }
+        # no-api makes Composer read the repository over git rather than the GitHub API, so the check
+        # needs no token and cannot be rate limited.
+        repository="{ \"type\": \"vcs\", \"url\": \"https://github.com/jooservices/reporter.git\", \"no-api\": true }"
+        require="\"jooservices/reporter\": \"${constraint}\""
+        stability=''
+        ;;
+    *)
+        echo "FAILED: unknown source ${source}; use path or vcs"
+        exit 1
+        ;;
+esac
+
 cat > composer.json <<JSON
 {
     "name": "jooservices/reporter-clean-consumer",
     "description": "Scratch consumer that proves the package installs and runs from outside its repository.",
-    "repositories": [
-        {
-            "type": "path",
-            "url": "${package_root}",
-            "options": { "symlink": false }
-        }
-    ],
-    "require": {
-        "jooservices/reporter": "*@dev"
-    },
+    "version": "0.0.0",
+    "repositories": [ ${repository} ],
+    "require": { ${require} },
     "config": { "allow-plugins": {} },
-    "minimum-stability": "dev",
+    ${stability}
     "prefer-stable": true
 }
 JSON
 
 composer install --no-interaction --prefer-dist --no-progress --quiet
+installed="$(composer show jooservices/reporter --format=json | php -r 'echo json_decode(stream_get_contents(STDIN), true)["versions"][0];')"
 
 cat > export.php <<'PHP'
 <?php
@@ -122,4 +144,4 @@ $loaded = array_filter(get_declared_classes(), static fn (string $c): bool => st
 exit($loaded === [] ? 0 : 1);
 ' || { echo "FAILED: a framework class reached a clean consumer"; exit 1; }
 
-echo "CLEAN CONSUMER OK: ${artifact} (${rows} rows, $(stat -c%s "${artifact}") bytes, sha256 $(sha256sum "${artifact}" | cut -d' ' -f1))"
+echo "CLEAN CONSUMER OK: ${source} ${installed} -> ${artifact} (${rows} rows, $(stat -c%s "${artifact}") bytes, sha256 $(sha256sum "${artifact}" | cut -d' ' -f1))"

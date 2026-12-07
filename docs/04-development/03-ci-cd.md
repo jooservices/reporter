@@ -78,8 +78,10 @@ A release happens when a `v*.*.*` tag is pushed, and only after the same gates:
 1. the tagged commit must be on `main` or `develop`,
 2. `tools/matrix php85` and `tools/matrix php86` must pass on the tag,
 3. `tools/clean-consumer-smoke` must install and run the package from a scratch project,
-4. `CHANGELOG.md` must have a section for the version being tagged,
-5. only then is the GitHub release published.
+4. `tools/clean-consumer-smoke vcs <version>` must install that exact version from the public
+   repository the way the documentation says to, and export,
+5. `CHANGELOG.md` must have a section for the version being tagged,
+6. only then is the GitHub release published.
 
 See [the release checklist](04-release-checklist.md) for everything that must be shown before the
 tag is pushed.
