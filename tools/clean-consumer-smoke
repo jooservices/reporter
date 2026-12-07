@@ -20,7 +20,10 @@ cd "${workspace}"
 case "${source}" in
     path)
         repository="{ \"type\": \"path\", \"url\": \"${package_root}\", \"options\": { \"symlink\": false } }"
-        require='"jooservices/reporter": "*@dev"'
+        # Any version the working tree reports: a branch checkout calls itself dev-<branch> and a
+        # checkout at a tag calls itself that version, so a constraint naming either one would fail
+        # in the other case - which is how a release run found this.
+        require='"jooservices/reporter": "*"'
         stability='"minimum-stability": "dev",'
         ;;
     vcs)
