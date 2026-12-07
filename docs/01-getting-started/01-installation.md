@@ -1,8 +1,16 @@
 # Installation
 
+The package is not on Packagist yet, so Composer takes it from the repository it lives in:
+
 ```bash
-composer require jooservices/reporter
+composer config repositories.reporter vcs https://github.com/jooservices/reporter.git
+composer require jooservices/reporter:^1.0
 ```
+
+That is the install the release proves: a scratch project with nothing else in it resolves `^1.0` to
+the published tag, installs it, and runs the documented example. When the package is published on
+Packagist the repository line is no longer needed and `composer require jooservices/reporter` is
+enough; nothing else about the install changes.
 
 ## What the package itself needs
 

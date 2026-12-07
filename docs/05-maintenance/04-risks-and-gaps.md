@@ -22,7 +22,7 @@ measured limit or an explicit decision, not a worry.
 | No scheduling or delivery | that is a queue's job, not an exporter's | an `ExportRequest` is a value: put it on your queue |
 | No SQL, no connection pool | the package must not own your data access | a `RowSourceFactory` is a dozen lines |
 | No branch-coverage gate | Xdebug counts an uncoverable edge per function call | line coverage per file plus a 100 percent mutation score |
-| No Packagist release yet | the owner decides when 1.0.0 is tagged | install from the repository until then |
+| Not on Packagist | 1.0.0 is tagged and released on GitHub; publishing is the owner's call | add the repository as a `vcs` source, which the release verifies |
 
 ## Risks that are watched
 

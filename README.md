@@ -54,9 +54,14 @@ cannot do correctly.
 
 ## Install
 
+The package is not on Packagist yet, so Composer takes it from this repository:
+
 ```bash
-composer require jooservices/reporter
+composer config repositories.reporter vcs https://github.com/jooservices/reporter.git
+composer require jooservices/reporter:^1.0
 ```
+
+Once it is published, the first line goes away and `composer require jooservices/reporter` is enough.
 
 The package itself requires no engine: only `ext-json` and `ext-mbstring`. Install what the formats
 you use need — `openspout/openspout` for streaming spreadsheets, `phpoffice/phpspreadsheet` for a
@@ -203,9 +208,11 @@ no suite can reach 100 percent — the detail is in
 
 ## Status
 
-All four delivery phases are complete and every ticket in the `JRPT` project is closed. Release 1.0.0
-is prepared through [the release checklist](docs/04-development/04-release-checklist.md) and is not
-tagged yet, so install from the repository until it is.
+All four delivery phases are complete and every ticket in the `JRPT` project is closed.
+**Release 1.0.0** is tagged and published:
+[v1.0.0](https://github.com/jooservices/reporter/releases/tag/v1.0.0), verified by
+[the release checklist](docs/04-development/04-release-checklist.md). It is not on Packagist yet, so
+install it from this repository as shown above.
 
 ## License
 

@@ -56,6 +56,14 @@ jobs:
       - name: Install the package from a scratch project and run its example
         run: tools/clean-consumer-smoke
 
+      # The documentation tells a consumer to add this repository as a vcs source and require the
+      # version. That install can only be proved once the version is pushed, which is now, so the
+      # release checks the command a reader will actually run.
+      - name: Install the tagged version the way the documentation says to
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: tools/clean-consumer-smoke vcs "${RELEASE_TAG#v}"
+
       - name: Check that the changelog names this version
         env:
           RELEASE_TAG: ${{ github.ref_name }}
