@@ -53,6 +53,17 @@ jobs:
       - name: Run the gate chain on the newest promised runtime
         run: tools/matrix php86
 
+      # The two consumer checks run on the runner's own PHP, not in the matrix containers, so this
+      # job must set up a PHP the package supports. Without it Composer refuses the install for the
+      # platform rather than for anything about the package - which is how two release runs failed.
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: mbstring, zip
+          coverage: none
+          tools: composer:v2
+
       - name: Install the package from a scratch project and run its example
         run: tools/clean-consumer-smoke
 
