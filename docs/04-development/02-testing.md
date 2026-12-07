@@ -26,6 +26,7 @@ vendor/bin/phpunit --filter CsvExporter # one class
 | Requirement traceability | `tools/check-traceability` | every business requirement names the tests that prove it, and a renamed test fails the build |
 | Executable documentation | `php tools/check-docs.php` | an example that stops matching the API fails here, not in a reader's project |
 | Complexity and dead code | `composer lint:phpmd` | the engineering standard's hard gates that PHPStan and PHPCS do not measure: cyclomatic complexity 10, NPath, method length, parameter count, dead code, `exit`, `eval`, `goto` |
+| The memory promise | `vendor/bin/phpunit --filter StreamingMemoryTest` | a streaming export is measured at a thousand and at twenty thousand rows; one that starts collecting them fails |
 | Approved artifacts | `tools/build-golden-fixtures check`, `tools/build-golden-pdf check`, `tools/build-cover-snapshots check` | what a reader sees cannot change unnoticed |
 
 ## Why mutation testing, and not only coverage
@@ -70,6 +71,24 @@ proved to work by being run against a deliberately broken input:
 - the cover comparison is shown to fail on a softened copy of the same page,
 - the sharpness measure is shown to fall on a blurred page,
 - the artwork text check is shown to fail on artwork with a label drawn back in,
-- the complexity gate is shown to fail on a method with a cyclomatic complexity of 13.
+- the complexity gate is shown to fail on a method with a cyclomatic complexity of 13,
+- the memory test is shown to fail when the CSV exporter is made to collect its rows instead of
+  streaming them: it reports eighteen megabytes more at twenty times the rows.
 
 A check that has never failed is a claim, not a test.
+
+## What the memory test measures
+
+```bash
+vendor/bin/phpunit --filter StreamingMemoryTest
+```
+
+Each streaming format exports a thousand rows and then twenty thousand, and the peak memory of the
+second must not exceed the first by more than four megabytes. Measured here: no growth at all for
+either format. The tolerance clears PHP's allocator, which hands memory out in chunks of a couple of
+megabytes and shifts by one of them under an instrumented run. Times are deliberately not asserted
+anywhere — a time threshold on a shared runner measures the runner, not the package.
+
+Proved to work by making the CSV exporter collect its rows with `iterator_to_array` instead of
+streaming them: the test then reports **18 MB** more at twenty times the rows and fails. The gap
+between noise and signal is the point.

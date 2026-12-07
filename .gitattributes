@@ -24,7 +24,9 @@ composer.lock binary
 .gitignore export-ignore
 Makefile export-ignore
 infection.json5 export-ignore
+captainhook.json export-ignore
 phpcs.xml export-ignore
+phpmd.xml export-ignore
 phpstan.neon export-ignore
 phpunit.xml export-ignore
 sonar-project.properties export-ignore

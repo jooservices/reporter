@@ -32,6 +32,7 @@
         "ext-mbstring": "*"
     },
     "require-dev": {
+        "captainhook/captainhook": "^5.24",
         "dompdf/dompdf": "^3.1",
         "illuminate/container": "^12 || ^13",
         "infection/infection": "^0.35",
@@ -106,6 +107,7 @@
         "golden": "tools/build-golden-fixtures check",
         "golden:pdf": "tools/build-golden-pdf check",
         "covers": "tools/build-cover-snapshots check",
-        "scan": "tools/scan"
+        "scan": "tools/scan",
+        "hooks": "captainhook install --only-enabled --force --skip-existing"
     }
 }

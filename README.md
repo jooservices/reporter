@@ -173,6 +173,7 @@ make verify               # gates, suites, 100% line coverage per file, 100% mut
 tools/matrix php85        # the same chain in a container on PHP 8.5.13
 tools/matrix php86        # and on PHP 8.6.0
 tools/scan                # gitleaks, Semgrep, OSV, actionlint, zizmor, shellcheck, hadolint
+make hooks                # the same gates before every commit and push
 ```
 
 `make verify` gates 100 percent line coverage **per file** and a 100 percent mutation score. Xdebug's

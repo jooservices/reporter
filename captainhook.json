@@ -1,0 +1,40 @@
+{
+    "$schema": "https://captainhookphp.github.io/captainhook/schema.json",
+    "config": {
+        "fail-on-first-error": true
+    },
+    "commit-msg": {
+        "enabled": true,
+        "actions": [
+            {
+                "action": "\\CaptainHook\\App\\Hook\\Message\\Action\\Regex",
+                "options": {
+                    "regex": "/^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)\\([^()\\r\\n]+\\): [A-Z].*[^.] \\(JRPT-[0-9]+(, JRPT-[0-9]+)*\\)$/m",
+                    "error": "A commit message is type(scope): Subject (JRPT-123), the same rule CI enforces."
+                }
+            }
+        ]
+    },
+    "pre-commit": {
+        "enabled": true,
+        "actions": [
+            {
+                "action": "composer lint"
+            },
+            {
+                "action": "php tools/check-docs.php"
+            }
+        ]
+    },
+    "pre-push": {
+        "enabled": true,
+        "actions": [
+            {
+                "action": "tools/check-traceability"
+            },
+            {
+                "action": "composer test"
+            }
+        ]
+    }
+}

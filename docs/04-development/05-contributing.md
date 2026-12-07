@@ -19,6 +19,7 @@ recorded with its evidence.
 
 ```bash
 composer install
+make hooks                  # lint, docs, suites and the commit message rule, locally
 tools/fixtures-db reset     # the two reference databases
 tools/gotenberg up          # the PDF renderer
 make verify
