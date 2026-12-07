@@ -34,6 +34,8 @@ failures.
 | `ExportRequest(string $reportId, ReportInput $input, string $formatId, ?string $templateId = null, ?string $engineId = null, array $options = [])` | one asked-for export. Options accept **scalars only**, so a request survives a queue payload with no closure or cursor attached |
 | `ReportInput::ofRows(array $rows, array $parameters = [])` | rows the caller already has |
 | `ReportInput::ofObject(object $input, array $parameters = [])` | a DTO the report maps itself |
+| `ReportInput::ofParameters(array $parameters = [])` | neither: the report opens its own source. This is what a queued request carries |
+| `ExportRequest::toArray()` / `ExportRequest::fromArray(array $payload)` | the request as a value a queue can carry, and the checked way back. A request carrying rows or an object refuses to be written down |
 | `Format::CSV`, `Format::JSONL`, `Format::XLSX`, `Format::ODS`, `Format::PDF` | the format ids the package ships |
 
 Asking an input for the wrong shape — `rows()` on an object input, or the reverse — is a
