@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace JOOservices\Reporter\Exporter\Engine\Spreadsheet;
 
 use JOOservices\Reporter\Exception\CapabilityException;
+use JOOservices\Reporter\Exporter\Format\Spreadsheet\SheetPresentation;
 use JOOservices\Reporter\Format;
 use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\AbstractWriterMultiSheets;
+use OpenSpout\Writer\ODS\Options as OdsOptions;
 use OpenSpout\Writer\ODS\Writer as OdsWriter;
+use OpenSpout\Writer\XLSX\Entity\SheetView;
+use OpenSpout\Writer\XLSX\Options as XlsxOptions;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 
 /**
@@ -29,6 +33,13 @@ final class OpenSpoutEngine implements SpreadsheetEngine
     private ?AbstractWriterMultiSheets $writer = null;
 
     private ?string $path = null;
+
+    private SheetPresentation $presentation;
+
+    public function __construct()
+    {
+        $this->presentation = new SheetPresentation();
+    }
 
     public function id(): string
     {
@@ -53,11 +64,29 @@ final class OpenSpoutEngine implements SpreadsheetEngine
         return self::MAX_CELL_LENGTH;
     }
 
+    /**
+     * Only the XLSX writer carries a sheet view, so only XLSX can keep its header in place. ODS is
+     * told so rather than given a sheet that quietly scrolls away.
+     */
+    public function supportsFrozenHeader(string $formatId): bool
+    {
+        return $formatId === Format::XLSX;
+    }
+
+    public function present(SheetPresentation $presentation): void
+    {
+        $this->presentation = $presentation;
+    }
+
     public function open(string $path, string $formatId, string $sheetName): void
     {
         $writer = match ($formatId) {
-            Format::XLSX => new XlsxWriter(),
-            Format::ODS => new OdsWriter(),
+            Format::XLSX => new XlsxWriter($this->widths(
+                new XlsxOptions(DEFAULT_COLUMN_WIDTH: $this->presentation->defaultColumnWidth),
+            )),
+            Format::ODS => new OdsWriter($this->widths(
+                new OdsOptions(DEFAULT_COLUMN_WIDTH: $this->presentation->defaultColumnWidth),
+            )),
             default => throw new CapabilityException('This engine does not write that format.', [
                 'engine' => $this->id(),
                 'format' => $formatId,
@@ -66,6 +95,7 @@ final class OpenSpoutEngine implements SpreadsheetEngine
 
         $writer->openToFile($path);
         $writer->getCurrentSheet()->setName($sheetName);
+        $this->freeze($writer);
 
         $this->writer = $writer;
         $this->path = $path;
@@ -73,7 +103,9 @@ final class OpenSpoutEngine implements SpreadsheetEngine
 
     public function startSheet(string $sheetName): void
     {
-        $this->opened()->addNewSheetAndMakeItCurrent()->setName($sheetName);
+        $writer = $this->opened();
+        $writer->addNewSheetAndMakeItCurrent()->setName($sheetName);
+        $this->freeze($writer);
     }
 
     /**
@@ -109,6 +141,35 @@ final class OpenSpoutEngine implements SpreadsheetEngine
         if ($path !== null && is_file($path)) {
             unlink($path);
         }
+    }
+
+    /**
+     * @template T of OdsOptions|XlsxOptions
+     *
+     * @param T $options
+     *
+     * @return T
+     */
+    private function widths(OdsOptions|XlsxOptions $options): OdsOptions|XlsxOptions
+    {
+        foreach ($this->presentation->columnWidths as $column => $width) {
+            $options->setColumnWidth($width, $column);
+        }
+
+        return $options;
+    }
+
+    /**
+     * Keeps the header row of the current sheet in view. Every sheet gets it, including the ones a
+     * long report continues on, because a reader scrolling the second sheet needs it just as much.
+     */
+    private function freeze(AbstractWriterMultiSheets $writer): void
+    {
+        if (!$this->presentation->freezeHeader || !$writer instanceof XlsxWriter) {
+            return;
+        }
+
+        $writer->getCurrentSheet()->setSheetView(new SheetView(freezeRow: 2));
     }
 
     private function opened(): AbstractWriterMultiSheets

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace JOOservices\Reporter\Tests\Support;
 
 use JOOservices\Reporter\Exporter\Engine\Spreadsheet\SpreadsheetEngine;
+use JOOservices\Reporter\Exporter\Format\Spreadsheet\SheetPresentation;
 use RuntimeException;
 use Throwable;
 
@@ -56,6 +57,21 @@ final class FakeSpreadsheetEngine implements SpreadsheetEngine
     public function maxRowsPerSheet(string $formatId): int
     {
         return $this->maxRowsPerSheet;
+    }
+
+    public ?SheetPresentation $presentation = null;
+
+    /** Which format this engine claims it can freeze a header for; null means every one. */
+    public ?string $freezesHeaderFor = null;
+
+    public function supportsFrozenHeader(string $formatId): bool
+    {
+        return $this->freezesHeaderFor === null || $formatId === $this->freezesHeaderFor;
+    }
+
+    public function present(SheetPresentation $presentation): void
+    {
+        $this->presentation = $presentation;
     }
 
     public function maxCellLength(): int

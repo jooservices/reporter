@@ -9,7 +9,9 @@ use DateTimeZone;
 use JOOservices\Reporter\Control\ExportControl;
 use JOOservices\Reporter\Exporter\Engine\Spreadsheet\OpenSpoutEngine;
 use JOOservices\Reporter\Exporter\ExporterRegistry;
+use JOOservices\Reporter\Exporter\Format\Spreadsheet\SheetPresentation;
 use JOOservices\Reporter\Exporter\Format\Spreadsheet\SpreadsheetExporter;
+use JOOservices\Reporter\Exporter\Format\Spreadsheet\SpreadsheetOptions;
 use JOOservices\Reporter\ExportRequest;
 use JOOservices\Reporter\Format;
 use JOOservices\Reporter\Formatter\FormatterRegistry;
@@ -98,7 +100,7 @@ final class SpreadsheetArtifactTest extends TestCase
         yield 'ods' => [Format::ODS];
     }
 
-    private function service(string $format): ReportService
+    private function service(string $format, ?SpreadsheetOptions $options = null): ReportService
     {
         $definition = new class implements ReportDefinition {
             public function id(): string
@@ -147,9 +149,7 @@ final class SpreadsheetArtifactTest extends TestCase
                     new SpreadsheetExporter(
                         $format,
                         new OpenSpoutEngine(),
-                        new \JOOservices\Reporter\Exporter\Format\Spreadsheet\SpreadsheetOptions(
-                            sheetName: 'Khám ngoại trú',
-                        ),
+                        $options ?? new SpreadsheetOptions(sheetName: 'Khám ngoại trú'),
                     ),
                 ]),
                 $formatters,
@@ -157,5 +157,29 @@ final class SpreadsheetArtifactTest extends TestCase
             ),
             $formatters,
         );
+    }
+
+    public function testAnIndependentReaderSeesTheFrozenHeaderTheWidthsAndTheTotal(): void
+    {
+        $path = $this->directory . '/presented.xlsx';
+
+        $this->service(Format::XLSX, new SpreadsheetOptions(
+            sheetName: 'Khám ngoại trú',
+            presentation: new SheetPresentation([1 => 36.0, 2 => 12.0], freezeHeader: true),
+            totalsLabel: 'Tổng',
+        ))->export(
+            new ExportRequest('clinic', ReportInput::ofRows([]), Format::XLSX),
+            new FileTarget($path),
+            new ExportControl(),
+        );
+
+        $sheet = IOFactory::load($path)->getActiveSheet();
+
+        self::assertSame('A2', $sheet->getFreezePane(), 'the header row stays in view');
+        self::assertSame(36.0, $sheet->getColumnDimension('A')->getWidth());
+        self::assertSame(12.0, $sheet->getColumnDimension('B')->getWidth());
+        self::assertSame('Tổng', $sheet->getCell('A4')->getFormattedValue());
+        self::assertSame('509', $sheet->getCell('B4')->getFormattedValue(), 'the visits add up: 412 plus 97');
+        self::assertSame('184500.00', $sheet->getCell('C4')->getFormattedValue(), 'and so does the money');
     }
 }
