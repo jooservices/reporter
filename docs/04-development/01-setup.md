@@ -65,7 +65,7 @@ tools/scan            # all of them
 tools/scan secrets    # gitleaks, tree and history
 tools/scan sast       # Semgrep, the PHP ruleset
 tools/scan osv        # OSV, against composer.lock
-tools/scan actions    # actionlint
+tools/scan actions    # actionlint and zizmor
 tools/scan shell      # shellcheck
 tools/scan docker     # hadolint
 ```

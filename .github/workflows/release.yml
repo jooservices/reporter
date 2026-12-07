@@ -79,9 +79,24 @@ jobs:
         with:
           persist-credentials: false
 
+      # The runner already carries gh, so the release is created by the tool this repository uses
+      # everywhere else rather than by a third-party action with a token.
       - name: Create the GitHub release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
-        with:
-          generate_release_notes: true
-          draft: false
-          prerelease: false
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          # A rerun must not fail on a release that already exists, and a network or token failure
+          # must not be read as "there is no release yet": only a 404 means that.
+          if gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" \
+              >/dev/null 2>"${RUNNER_TEMP}/release-lookup.err"; then
+            echo "The release for ${RELEASE_TAG} exists; publishing it as final."
+            gh release edit "${RELEASE_TAG}" --verify-tag --draft=false --prerelease=false
+          elif grep -q 'HTTP 404' "${RUNNER_TEMP}/release-lookup.err"; then
+            gh release create "${RELEASE_TAG}" --verify-tag --generate-notes
+          else
+            cat "${RUNNER_TEMP}/release-lookup.err" >&2
+            exit 1
+          fi

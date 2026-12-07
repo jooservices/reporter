@@ -34,6 +34,7 @@ runner's PHP, which is why a defect that only appears without a local `vendor/` 
 | `semantic-pr.yml` | pull request | the title follows the same rule |
 | `scorecard.yml` | push to develop, weekly | the OpenSSF supply-chain checks |
 | `link-check.yml` | documentation changes, weekly | every link in the documentation resolves |
+| `claude-review.yml` | every pull request | Claude Code reviews the change against the promises this package makes |
 | `pr-labeler.yml`, `stale.yml` | pull request, daily | the review list stays readable |
 | `release.yml` | a pushed `v*.*.*` tag | see below |
 
@@ -57,6 +58,27 @@ COVERAGE_UPLOADS = enabled
 
 Until it is set the two steps are skipped and the job prints exactly that, with what to do. A
 skipped upload is visible in the log rather than silently absent, and no gate is weakened by it.
+
+SonarCloud is also the only thing here that measures **duplication**. It measures it; it does not
+gate on it. No required check fails a build for duplication today, so the engineering standard's
+duplication limit is reported and reviewed, not enforced — and this page says so rather than letting
+a reader assume a gate that does not exist.
+
+## How a change reaches develop
+
+Claude Code needs the GitHub App installed **and** a credential secret — `CLAUDE_CODE_OAUTH_TOKEN`
+or `ANTHROPIC_API_KEY`. Installing the App does not create the secret on its own;
+`claude /install-github-app` does both. Without a credential the job says so and stays green, rather
+than letting a pull request look reviewed when nothing read it.
+
+Claude Code reviews; it is not summoned by a comment. A comment trigger lets anyone who can write a
+comment start a privileged job on a public repository, which is what zizmor's `dangerous-triggers`
+audit is about, so this workflow runs on the pull request itself and nothing else.
+
+`develop` is protected: no force push, no deletion, linear history, and every one of the CI checks
+must pass. A change arrives through a pull request, which is reviewed before it merges — by the
+maintainer, and by Claude Code, which reads the diff against the promises this package makes and
+reports what it can point at.
 
 ## Releasing
 

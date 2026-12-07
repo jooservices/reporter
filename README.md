@@ -3,7 +3,9 @@
 [![CI](https://github.com/jooservices/reporter/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/jooservices/reporter/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/jooservices/reporter/actions/workflows/codeql.yml/badge.svg?branch=develop)](https://github.com/jooservices/reporter/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/jooservices/reporter/badge)](https://securityscorecards.dev/viewer/?uri=github.com/jooservices/reporter)
-[![Coverage](https://img.shields.io/badge/line%20coverage-100%25%20per%20file-brightgreen.svg)](docs/04-development/02-testing.md)
+[![Coverage](https://codecov.io/gh/jooservices/reporter/branch/develop/graph/badge.svg)](https://codecov.io/gh/jooservices/reporter/branch/develop)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=jooservices_reporter&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=jooservices_reporter)
+[![Line coverage](https://img.shields.io/badge/line%20coverage-100%25%20per%20file-brightgreen.svg)](docs/04-development/02-testing.md)
 [![Mutation score](https://img.shields.io/badge/mutation%20score-100%25-brightgreen.svg)](docs/04-development/02-testing.md)
 [![PHP Version](https://img.shields.io/badge/PHP-8.5%20%7C%208.6-blue.svg)](https://www.php.net/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -179,7 +181,7 @@ tools/gotenberg up        # the pinned Chromium renderer
 make verify               # gates, suites, 100% line coverage per file, 100% mutation score
 tools/matrix php85        # the same chain in a container on PHP 8.5.13
 tools/matrix php86        # and on PHP 8.6.0
-tools/scan                # gitleaks, Semgrep, OSV, actionlint, shellcheck, hadolint
+tools/scan                # gitleaks, Semgrep, OSV, actionlint, zizmor, shellcheck, hadolint
 ```
 
 `make verify` gates 100 percent line coverage **per file** and a 100 percent mutation score. Xdebug's

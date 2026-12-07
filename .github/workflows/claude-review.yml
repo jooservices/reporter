@@ -1,0 +1,76 @@
+# Claude Code reviews every pull request.
+#
+# It needs two things this repository does not carry by default: the Claude GitHub App installed on
+# it, and a credential secret - CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY. Installing the App does
+# not create the secret; `claude /install-github-app` does both. Without a credential the job skips
+# and says so, so a missing one is visible and nothing is silently unreviewed.
+name: Claude Code
+
+# It reviews; it is not summoned. A comment trigger would let anyone who can write a comment start a
+# privileged job on a public repository, which is what zizmor's dangerous-triggers audit is about.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    name: Review the pull request
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Say that no credential is configured
+        if: env.CLAUDE_CODE_OAUTH_TOKEN == '' && env.ANTHROPIC_API_KEY == ''
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          echo "Claude Code has no credential in this repository, so this pull request was not"
+          echo "reviewed by it. Install the Claude GitHub App on the repository and add a"
+          echo "CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY secret; 'claude /install-github-app'"
+          echo "does both."
+
+      - name: Review
+        if: env.CLAUDE_CODE_OAUTH_TOKEN != '' || env.ANTHROPIC_API_KEY != ''
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          track_progress: true
+          prompt: |
+            Review this pull request against the standard this repository holds itself to.
+
+            What this package promises, and what a review must therefore check:
+            - src/ imports no framework class and no database class.
+            - A decimal is a string or an integer, never a float.
+            - A row source is read once and closed in a finally, on every path.
+            - Nothing is published until an export is complete; a failure publishes nothing.
+            - An impossible combination is refused while planning, before a row is read.
+            - Diagnostics and exception contexts carry counts and ids, never a value from a row.
+            - Every gate is real: no @phpstan-ignore, no phpcs:ignore, no NOSONAR, no --no-verify.
+            - A new behaviour needs a test that fails without it, and a line in
+              docs/05-maintenance/01-traceability.md naming that test.
+            - A documentation example that claims to work carries "// runnable".
+
+            Report only defects you can point at, each with the file and line and what would go
+            wrong. Say plainly when you find nothing.

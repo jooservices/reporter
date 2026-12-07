@@ -27,7 +27,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.5'
           extensions: mbstring, gd, zip
@@ -125,7 +125,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.5'
           coverage: none
@@ -196,10 +196,14 @@ jobs:
 
       - name: Say which uploads ran
         if: always()
+        env:
+          CODECOV_OUTCOME: ${{ steps.codecov.outcome || 'skipped' }}
+          SONAR_OUTCOME: ${{ steps.sonar.outcome || 'skipped' }}
+          UPLOADS: ${{ vars.COVERAGE_UPLOADS }}
         run: |
-          echo "Codecov:   ${{ steps.codecov.outcome || 'skipped' }}"
-          echo "SonarQube: ${{ steps.sonar.outcome || 'skipped' }}"
-          if [ "${{ vars.COVERAGE_UPLOADS }}" != "enabled" ]; then
+          echo "Codecov:   ${CODECOV_OUTCOME}"
+          echo "SonarQube: ${SONAR_OUTCOME}"
+          if [ "${UPLOADS}" != "enabled" ]; then
             echo
             echo "The uploads are off. To turn them on: create the project in Codecov and in"
             echo "SonarCloud, then set the repository variable COVERAGE_UPLOADS to enabled."
@@ -218,7 +222,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.5'
           extensions: mbstring, zip

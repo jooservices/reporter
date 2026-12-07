@@ -11,6 +11,7 @@ ACTIONLINT="rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d35206
 SHELLCHECK="koalaman/shellcheck:v0.11.0"
 HADOLINT="hadolint/hadolint:v2.12.0"
 OSV="ghcr.io/google/osv-scanner:v2.7.0"
+ZIZMOR="ghcr.io/zizmorcore/zizmor:1.30.1"
 
 run() {
     # The container runs as the invoking user, who has no home directory inside the image, so every
@@ -34,6 +35,12 @@ sast() {
 actions() {
     echo "== actionlint"
     run --entrypoint actionlint "${ACTIONLINT}" -color
+
+    # The same audit the Workflow audit job runs, so a permission or injection mistake is found
+    # here rather than after the push. It runs offline, which is every audit that needs no GitHub
+    # token; the ones that do - a dangerous trigger, an unpinned action's provenance - run in CI.
+    echo "== zizmor"
+    run "${ZIZMOR}" --no-progress --format plain .github/workflows .github/dependabot.yml
 }
 
 shell() {
