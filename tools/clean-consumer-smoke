@@ -20,9 +20,8 @@ cd "${workspace}"
 case "${source}" in
     path)
         repository="{ \"type\": \"path\", \"url\": \"${package_root}\", \"options\": { \"symlink\": false } }"
-        # Any version the working tree reports: a branch checkout calls itself dev-<branch> and a
-        # checkout at a tag calls itself that version, so a constraint naming either one would fail
-        # in the other case - which is how a release run found this.
+        # Any version the working tree reports: a branch checkout calls itself dev-<branch>, and a
+        # checkout at a tag calls itself that version. Both are measured.
         require='"jooservices/reporter": "*"'
         stability='"minimum-stability": "dev",'
         ;;
@@ -53,7 +52,9 @@ cat > composer.json <<JSON
 }
 JSON
 
-composer install --no-interaction --prefer-dist --no-progress --quiet
+# Not quiet: when an install fails, the reason - a platform requirement, a missing extension, a
+# constraint - is the whole value of this check, and a single "could not be resolved" line is not it.
+composer install --no-interaction --prefer-dist --no-progress
 installed="$(composer show jooservices/reporter --format=json | php -r 'echo json_decode(stream_get_contents(STDIN), true)["versions"][0];')"
 
 cat > export.php <<'PHP'
